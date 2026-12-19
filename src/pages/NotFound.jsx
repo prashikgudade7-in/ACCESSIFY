@@ -9,8 +9,11 @@ export function NotFound() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
+      <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="surface-card rounded-2xl p-8 sm:p-10 max-w-md w-full text-center space-y-5">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto"

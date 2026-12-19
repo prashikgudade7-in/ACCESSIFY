@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { RotateCcw, Eye, Volume2, Keyboard } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { Button } from '../components/Button';
+import { PageHeader } from '../components/PageHeader';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   isSpeechSynthesisSupported,
   getAvailableVoices,
@@ -26,36 +28,59 @@ const LANGUAGES = [
 ];
 
 export function Settings() {
+  useDocumentTitle(
+    'Accessibility Settings',
+    'Customize theme, high-contrast mode, font size, reading spacing, reduced motion, and speech preferences.'
+  );
   const { preferences, updatePreference, resetPreferences } = useAccessibility();
   const [voices, setVoices] = useState([]);
+  const [resetMessage, setResetMessage] = useState('');
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSpeechSynthesisSupported()) return;
     const loadVoices = () => setVoices(getAvailableVoices());
     loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
     return () => {
-      window.speechSynthesis.onvoiceschanged = null;
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
     };
   }, []);
+
+  const handleReset = () => {
+    resetPreferences();
+    setResetMessage('Settings reset to defaults.');
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => setResetMessage(''), 2500);
+  };
 
   return (
     <WorkspaceLayout title="Accessibility Settings">
       <div className="max-w-4xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Accessibility Settings
-            </h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-              Customize display, reading, and speech preferences. Changes are saved automatically.
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={resetPreferences}>
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Reset Defaults</span>
-          </Button>
-        </div>
+        <PageHeader
+          title="Accessibility Settings"
+          description="Customize display, reading, and speech preferences. Changes are saved automatically."
+          actions={
+            <Button variant="outline" size="sm" onClick={handleReset}>
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Reset Defaults</span>
+            </Button>
+          }
+        />
+
+        {resetMessage && (
+          <p role="status" aria-live="polite" className="text-sm font-medium text-[#16A34A]">
+            {resetMessage}
+          </p>
+        )}
 
         {/* Display Preferences */}
         <section className="surface-card rounded-2xl p-6 space-y-5" aria-labelledby="display-heading">

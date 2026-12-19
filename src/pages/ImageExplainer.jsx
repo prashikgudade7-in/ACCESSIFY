@@ -16,6 +16,7 @@ import { EmptyState } from '../components/EmptyState';
 import { LoadingState } from '../components/LoadingState';
 import { PageHeader } from '../components/PageHeader';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { explainImage, validateImageFile } from '../services/visionService';
 import {
   isSpeechSynthesisSupported,
@@ -24,6 +25,10 @@ import {
 } from '../services/speechSynthesis';
 
 export function ImageExplainer() {
+  useDocumentTitle(
+    'AI Image Explainer',
+    'Upload educational images or diagrams to generate clear, accessible descriptions.'
+  );
   const { preferences, recordToolUsage } = useAccessibility();
   const speechSupported = isSpeechSynthesisSupported();
 
@@ -37,10 +42,17 @@ export function ImageExplainer() {
   const [copied, setCopied] = useState(false);
 
   const fileInputRef = useRef(null);
+  const requestIdRef = useRef(0);
+  const copyTimerRef = useRef(null);
+  const hasExternalVisionApi = Boolean(import.meta.env.VITE_VISION_API_URL?.trim());
 
   useEffect(() => {
     recordToolUsage('image-explainer');
     return () => {
+      requestIdRef.current += 1;
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
       stopSpeaking();
     };
   }, [recordToolUsage]);
@@ -75,6 +87,8 @@ export function ImageExplainer() {
   };
 
   const handleRemoveImage = () => {
+    requestIdRef.current += 1;
+    setLoading(false);
     stopSpeaking();
     setSpeaking(false);
     setFile(null);
@@ -91,17 +105,23 @@ export function ImageExplainer() {
 
   const handleExplain = async () => {
     if (!file) return;
+    const currentRequestId = requestIdRef.current + 1;
+    requestIdRef.current = currentRequestId;
     setError('');
     setLoading(true);
     setResult(null);
 
     try {
       const explanation = await explainImage(file);
+      if (requestIdRef.current !== currentRequestId) return;
       setResult(explanation);
     } catch (err) {
+      if (requestIdRef.current !== currentRequestId) return;
       setError(err.message || 'Unable to generate image explanation.');
     } finally {
-      setLoading(false);
+      if (requestIdRef.current === currentRequestId) {
+        setLoading(false);
+      }
     }
   };
 
@@ -146,7 +166,8 @@ export function ImageExplainer() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setError('Could not copy description to clipboard.');
     }
@@ -177,7 +198,10 @@ export function ImageExplainer() {
               ref={fileInputRef}
               type="file"
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-              onChange={(e) => handleFileSelect(e.target.files?.[0])}
+              onChange={(e) => {
+                handleFileSelect(e.target.files?.[0]);
+                e.target.value = '';
+              }}
               className="sr-only"
               id="image-upload-input"
             />
@@ -249,7 +273,13 @@ export function ImageExplainer() {
             aria-live="polite"
           >
             {loading ? (
-              <LoadingState message="Analyzing image with Vision AI..." />
+              <LoadingState
+                message={
+                  hasExternalVisionApi
+                    ? 'Analyzing image with Vision AI...'
+                    : 'Analyzing image locally in your browser...'
+                }
+              />
             ) : !result ? (
               <EmptyState
                 icon={Sparkles}

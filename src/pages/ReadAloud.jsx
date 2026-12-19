@@ -14,6 +14,7 @@ import { Button } from '../components/Button';
 import { LoadingState } from '../components/LoadingState';
 import { PageHeader } from '../components/PageHeader';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { extractTextFromPdf } from '../services/documentParser';
 import {
   isSpeechSynthesisSupported,
@@ -25,6 +26,10 @@ import {
 } from '../services/speechSynthesis';
 
 export function ReadAloud() {
+  useDocumentTitle(
+    'Read Aloud',
+    'Convert typed text, pasted articles, or local PDF documents into spoken audio.'
+  );
   const { preferences, recordToolUsage } = useAccessibility();
   const supported = isSpeechSynthesisSupported();
 
@@ -56,10 +61,10 @@ export function ReadAloud() {
     };
 
     loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 
     return () => {
-      window.speechSynthesis.onvoiceschanged = null;
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
       stopSpeaking();
     };
   }, [supported]);
@@ -139,6 +144,9 @@ export function ReadAloud() {
       setError(err.message || 'Failed to extract text from PDF.');
     } finally {
       setPdfLoading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 

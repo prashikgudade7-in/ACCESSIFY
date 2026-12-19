@@ -12,8 +12,11 @@ export function Documentation() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-[var(--accent-soft)] text-[var(--accent)]">
             <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -57,8 +60,10 @@ export function Documentation() {
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Drag and drop or select a JPG, JPEG, PNG, or WEBP image (up to 10 MB) and click{' '}
-            <strong>Explain Image</strong>. You can copy the generated description or have it read
-            aloud.
+            <strong>Explain Image</strong>. By default, images are analyzed locally in your browser
+            with no API key required; if a custom <code>VITE_VISION_API_URL</code> backend is
+            configured, images are sent there instead. You can copy the generated description or
+            have it read aloud.
           </p>
         </section>
 

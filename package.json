@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^4.7.0",
     "lucide-react": "^1.94.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",

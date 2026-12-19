@@ -2,8 +2,13 @@ import { Link } from 'react-router-dom';
 import { Accessibility, ShieldCheck, Mic, Volume2, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { Button } from '../components/Button';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export function About() {
+  useDocumentTitle(
+    'About',
+    'Learn about ACCESSIFY, its WCAG 2.2 guided design, and privacy-first accessibility tools.'
+  );
   return (
     <WorkspaceLayout title="About ACCESSIFY">
       <div className="max-w-4xl space-y-8">
@@ -53,7 +58,8 @@ export function About() {
             <ImageIcon className="w-5 h-5 text-[var(--accent)] mb-3" aria-hidden="true" />
             <h3 className="font-semibold text-sm mb-1">AI Image Explainer</h3>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Connects to a server-side Vision AI endpoint to describe educational images.
+              Runs free local browser image analysis by default, or connects to an optional
+              server-side Vision AI endpoint when configured.
             </p>
           </div>
         </section>

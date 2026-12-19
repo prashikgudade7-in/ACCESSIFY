@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, Accessibility } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 
@@ -21,7 +22,11 @@ export function WorkspaceLayout({ children, title }) {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="lg:hidden sticky top-0 z-30 h-16 px-4 flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <div className="flex items-center gap-2.5 font-bold text-base">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 font-bold text-base"
+            style={{ color: 'var(--text-primary)' }}
+          >
             <span
               className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
               style={{ backgroundColor: 'var(--accent)' }}
@@ -29,7 +34,7 @@ export function WorkspaceLayout({ children, title }) {
               <Accessibility className="w-4 h-4" aria-hidden="true" />
             </span>
             <span>{title || 'ACCESSIFY'}</span>
-          </div>
+          </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}

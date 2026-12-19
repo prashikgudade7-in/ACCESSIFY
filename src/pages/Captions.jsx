@@ -16,6 +16,7 @@ import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   isSpeechRecognitionSupported,
   createSpeechRecognition,
@@ -32,6 +33,10 @@ const LANGUAGES = [
 ];
 
 export function Captions() {
+  useDocumentTitle(
+    'Live Captions',
+    'Convert spoken lectures and conversations into real-time readable captions in your browser.'
+  );
   const { preferences, recordToolUsage } = useAccessibility();
   const supported = isSpeechRecognitionSupported();
 
@@ -47,12 +52,12 @@ export function Captions() {
   const recognitionRef = useRef(null);
   const manualStopRef = useRef(false);
   const transcriptEndRef = useRef(null);
+  const showTimestampsRef = useRef(showTimestamps);
+  const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    if (autoScroll && transcriptEndRef.current) {
-      transcriptEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
-  }, [finalTranscript, interimTranscript, autoScroll]);
+    showTimestampsRef.current = showTimestamps;
+  }, [showTimestamps]);
 
   useEffect(() => {
     recordToolUsage('captions');
@@ -67,6 +72,9 @@ export function Captions() {
   useEffect(() => {
     return () => {
       manualStopRef.current = true;
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -91,8 +99,9 @@ export function Captions() {
           setStatus('listening');
         },
         onResult: ({ finalChunk, interimChunk }) => {
+          setError('');
           if (finalChunk) {
-            const stamp = showTimestamps
+            const stamp = showTimestampsRef.current
               ? `[${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}] `
               : '';
             const segment = `${stamp}${finalChunk.trim()}`;
@@ -162,19 +171,20 @@ export function Captions() {
   };
 
   const handleCopy = async () => {
-    const text = [finalTranscript, interimTranscript].filter(Boolean).join(' ').trim();
+    const text = [finalTranscript, interimTranscript].filter(Boolean).join('\n').trim();
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setError('Could not copy transcript to clipboard.');
     }
   };
 
   const handleDownload = () => {
-    const text = [finalTranscript, interimTranscript].filter(Boolean).join(' ').trim();
+    const text = [finalTranscript, interimTranscript].filter(Boolean).join('\n').trim();
     if (!text) return;
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);

@@ -1,11 +1,15 @@
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export function validateImageFile(file) {
   if (!file) {
     return 'No image file selected.';
   }
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  const hasValidMime = ALLOWED_TYPES.includes(file.type);
+  const lowerName = (file.name || '').toLowerCase();
+  const hasValidExt = ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+  if (!hasValidMime && !(file.type === '' && hasValidExt)) {
     return 'Unsupported format. Please upload a JPG, JPEG, PNG, or WEBP image.';
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
@@ -44,6 +48,9 @@ function analyzeImageLocally(file) {
         canvas.width = sampleSize;
         canvas.height = sampleSize;
         const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          throw new Error('Canvas 2D context is unavailable in this browser.');
+        }
         ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
 
         const { data } = ctx.getImageData(0, 0, sampleSize, sampleSize);
@@ -78,10 +85,14 @@ function analyzeImageLocally(file) {
 
         URL.revokeObjectURL(url);
 
+        const formatLabel = file.type
+          ? file.type.replace('image/', '').toUpperCase()
+          : (file.name || '').split('.').pop()?.toUpperCase() || 'IMAGE';
+
         resolve({
           description: `This is a ${orientation} image (${width} × ${height} pixels) with ${lighting} lighting and a ${dominantTone} color tone.`,
           mainObjects: [`${orientation} visual`, `${lighting} lighting`, `${dominantTone} tone`],
-          visualDetails: `Resolution: ${width} × ${height} px. Average brightness: ${avgBrightness}/255. File format: ${file.type.replace('image/', '').toUpperCase()}.`,
+          visualDetails: `Resolution: ${width} × ${height} px. Average brightness: ${avgBrightness}/255. File format: ${formatLabel}.`,
           detectedText: '',
           simpleExplanation:
             'Analyzed locally in your browser using free client-side image processing (no API key required).',
@@ -102,8 +113,8 @@ function analyzeImageLocally(file) {
 }
 
 /**
- * Attempts server-side Vision AI (/api/explain-image) if configured,
- * and falls back to free local browser image analysis when no API key is set.
+ * Attempts a configured server-side Vision AI endpoint (VITE_VISION_API_URL),
+ * and uses free local browser image analysis when no endpoint is configured.
  */
 export async function explainImage(file) {
   const validationError = validateImageFile(file);
@@ -111,9 +122,9 @@ export async function explainImage(file) {
     throw new Error(validationError);
   }
 
-  const endpoint = import.meta.env.VITE_VISION_API_URL || '/api/explain-image';
+  const endpoint = import.meta.env.VITE_VISION_API_URL?.trim();
 
-  try {
+  if (endpoint) {
     const imageBase64 = await fileToBase64(file);
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -124,7 +135,8 @@ export async function explainImage(file) {
       }),
     });
 
-    if (response.ok) {
+    const contentType = response.headers.get('content-type') || '';
+    if (response.ok && contentType.includes('application/json')) {
       const data = await response.json();
       return {
         description: data.description || '',
@@ -134,8 +146,8 @@ export async function explainImage(file) {
         simpleExplanation: data.simpleExplanation || '',
       };
     }
-  } catch {
-    // Fall back to free local analysis
+
+    throw new Error(`Vision AI request failed with status ${response.status}.`);
   }
 
   return analyzeImageLocally(file);

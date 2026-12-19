@@ -13,6 +13,7 @@ import { FeatureCard } from '../components/FeatureCard';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const TOOL_MAP = {
   captions: { label: 'Live Captions', to: '/captions', icon: Mic },
@@ -21,6 +22,10 @@ const TOOL_MAP = {
 };
 
 export function Dashboard() {
+  useDocumentTitle(
+    'Workspace Dashboard',
+    'Choose Live Captions, Read Aloud, or AI Image Explainer from your ACCESSIFY accessibility workspace.'
+  );
   const { recentTools, preferences, updatePreference } = useAccessibility();
 
   const speechRecSupported =

@@ -53,7 +53,12 @@ export function speakText({
 
   utterance.onstart = () => onStart?.();
   utterance.onend = () => onEnd?.();
-  utterance.onerror = (e) => onError?.(e.error || 'Speech synthesis error');
+  utterance.onerror = (e) => {
+    if (e.error === 'canceled' || e.error === 'interrupted') {
+      return;
+    }
+    onError?.(e.error || 'Speech synthesis error');
+  };
   utterance.onboundary = (e) => onBoundary?.(e);
 
   window.speechSynthesis.speak(utterance);

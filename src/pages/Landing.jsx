@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Mic,
   Volume2,
@@ -18,10 +19,22 @@ import { FeatureCard } from '../components/FeatureCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export function Landing() {
+  const location = useLocation();
+
   useDocumentTitle(
     'Accessibility Without Boundaries',
     'AI-powered accessibility platform for digital learning: Live Captions, Read Aloud with PDF support, and AI Image Explainer.'
   );
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.replace('#', '');
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [location.hash]);
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <a href="#main-content" className="skip-link">
