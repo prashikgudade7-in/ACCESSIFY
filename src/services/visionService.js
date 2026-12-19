@@ -14,10 +14,22 @@ export function validateImageFile(file) {
   return null;
 }
 
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const base64 = result.includes(',') ? result.split(',')[1] : result;
+      resolve(base64);
+    };
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 /**
- * Sends an image to a configured server-side Vision AI endpoint.
- * Never exposes API keys in frontend code and never fakes an AI response
- * when no backend endpoint is configured.
+ * Sends an image to the server-side Vision AI endpoint (/api/explain-image by default).
+ * Never exposes API keys in frontend code.
  */
 export async function explainImage(file) {
   const validationError = validateImageFile(file);
@@ -25,24 +37,27 @@ export async function explainImage(file) {
     throw new Error(validationError);
   }
 
-  const endpoint = import.meta.env.VITE_VISION_API_URL;
-  if (!endpoint) {
-    throw new Error(
-      'Vision AI backend endpoint is not configured. Set VITE_VISION_API_URL to connect your server-side Vision AI API.'
-    );
-  }
-
-  const formData = new FormData();
-  formData.append('image', file);
+  const endpoint = import.meta.env.VITE_VISION_API_URL || '/api/explain-image';
+  const imageBase64 = await fileToBase64(file);
 
   const response = await fetch(endpoint, {
     method: 'POST',
-    body: formData,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      imageBase64,
+      mimeType: file.type,
+    }),
   });
 
   if (!response.ok) {
-    const message = await response.text().catch(() => '');
-    throw new Error(message || `Vision AI request failed with status ${response.status}.`);
+    let errMessage = `Vision AI request failed with status ${response.status}.`;
+    try {
+      const errJson = await response.json();
+      if (errJson?.error) errMessage = errJson.error;
+    } catch {
+      // Ignore JSON parse error
+    }
+    throw new Error(errMessage);
   }
 
   const data = await response.json();
