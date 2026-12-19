@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { AccessibilityProvider } from './context/AccessibilityContext';
 import { LoadingState } from './components/LoadingState';
 
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        <Analytics />
       </BrowserRouter>
     </AccessibilityProvider>
   );
