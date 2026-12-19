@@ -12,6 +12,13 @@ const ImageExplainer = lazy(() =>
 );
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
+const Documentation = lazy(() =>
+  import('./pages/Documentation').then((m) => ({ default: m.Documentation }))
+);
+const PrivacyPolicy = lazy(() =>
+  import('./pages/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy }))
+);
+const Cookies = lazy(() => import('./pages/Cookies').then((m) => ({ default: m.Cookies })));
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 export default function App() {
@@ -33,6 +40,9 @@ export default function App() {
             <Route path="/image-explainer" element={<ImageExplainer />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/about" element={<About />} />
+            <Route path="/docs" element={<Documentation />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/cookies" element={<Cookies />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

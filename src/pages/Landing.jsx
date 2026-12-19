@@ -398,6 +398,15 @@ export function Landing() {
             <Link to="/about" className="hover:text-[var(--text-primary)]">
               About
             </Link>
+            <Link to="/docs" className="hover:text-[var(--text-primary)]">
+              Documentation
+            </Link>
+            <Link to="/privacy" className="hover:text-[var(--text-primary)]">
+              Privacy Policy
+            </Link>
+            <Link to="/cookies" className="hover:text-[var(--text-primary)]">
+              Cookies
+            </Link>
           </div>
         </div>
       </footer>
