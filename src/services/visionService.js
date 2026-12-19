@@ -27,9 +27,83 @@ function fileToBase64(file) {
   });
 }
 
+function analyzeImageLocally(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+        const orientation =
+          width > height ? 'landscape' : height > width ? 'portrait' : 'square';
+
+        const canvas = document.createElement('canvas');
+        const sampleSize = 64;
+        canvas.width = sampleSize;
+        canvas.height = sampleSize;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
+
+        const { data } = ctx.getImageData(0, 0, sampleSize, sampleSize);
+        let totalBrightness = 0;
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        const pixelCount = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          rSum += r;
+          gSum += g;
+          bSum += b;
+          totalBrightness += 0.299 * r + 0.587 * g + 0.114 * b;
+        }
+
+        const avgBrightness = Math.round(totalBrightness / pixelCount);
+        const lighting =
+          avgBrightness > 170 ? 'bright' : avgBrightness < 85 ? 'dark' : 'balanced';
+
+        const avgR = Math.round(rSum / pixelCount);
+        const avgG = Math.round(gSum / pixelCount);
+        const avgB = Math.round(bSum / pixelCount);
+
+        let dominantTone = 'neutral';
+        if (avgR > avgG + 20 && avgR > avgB + 20) dominantTone = 'warm red/orange';
+        else if (avgG > avgR + 20 && avgG > avgB + 20) dominantTone = 'green';
+        else if (avgB > avgR + 20 && avgB > avgG + 20) dominantTone = 'cool blue';
+
+        URL.revokeObjectURL(url);
+
+        resolve({
+          description: `This is a ${orientation} image (${width} × ${height} pixels) with ${lighting} lighting and a ${dominantTone} color tone.`,
+          mainObjects: [`${orientation} visual`, `${lighting} lighting`, `${dominantTone} tone`],
+          visualDetails: `Resolution: ${width} × ${height} px. Average brightness: ${avgBrightness}/255. File format: ${file.type.replace('image/', '').toUpperCase()}.`,
+          detectedText: '',
+          simpleExplanation:
+            'Analyzed locally in your browser using free client-side image processing (no API key required).',
+        });
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not load image for local analysis.'));
+    };
+
+    img.src = url;
+  });
+}
+
 /**
- * Sends an image to the server-side Vision AI endpoint (/api/explain-image by default).
- * Never exposes API keys in frontend code.
+ * Attempts server-side Vision AI (/api/explain-image) if configured,
+ * and falls back to free local browser image analysis when no API key is set.
  */
 export async function explainImage(file) {
   const validationError = validateImageFile(file);
@@ -38,34 +112,31 @@ export async function explainImage(file) {
   }
 
   const endpoint = import.meta.env.VITE_VISION_API_URL || '/api/explain-image';
-  const imageBase64 = await fileToBase64(file);
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      imageBase64,
-      mimeType: file.type,
-    }),
-  });
+  try {
+    const imageBase64 = await fileToBase64(file);
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageBase64,
+        mimeType: file.type,
+      }),
+    });
 
-  if (!response.ok) {
-    let errMessage = `Vision AI request failed with status ${response.status}.`;
-    try {
-      const errJson = await response.json();
-      if (errJson?.error) errMessage = errJson.error;
-    } catch {
-      // Ignore JSON parse error
+    if (response.ok) {
+      const data = await response.json();
+      return {
+        description: data.description || '',
+        mainObjects: Array.isArray(data.mainObjects) ? data.mainObjects : [],
+        visualDetails: data.visualDetails || '',
+        detectedText: data.detectedText || '',
+        simpleExplanation: data.simpleExplanation || '',
+      };
     }
-    throw new Error(errMessage);
+  } catch {
+    // Fall back to free local analysis
   }
 
-  const data = await response.json();
-  return {
-    description: data.description || '',
-    mainObjects: Array.isArray(data.mainObjects) ? data.mainObjects : [],
-    visualDetails: data.visualDetails || '',
-    detectedText: data.detectedText || '',
-    simpleExplanation: data.simpleExplanation || '',
-  };
+  return analyzeImageLocally(file);
 }
