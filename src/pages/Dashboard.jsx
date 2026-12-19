@@ -1,0 +1,187 @@
+import { Link } from 'react-router-dom';
+import {
+  Mic,
+  Volume2,
+  Image as ImageIcon,
+  Settings,
+  Keyboard,
+  Clock,
+  Lightbulb,
+} from 'lucide-react';
+import { WorkspaceLayout } from '../components/WorkspaceLayout';
+import { FeatureCard } from '../components/FeatureCard';
+import { Button } from '../components/Button';
+import { PageHeader } from '../components/PageHeader';
+import { useAccessibility } from '../hooks/useAccessibility';
+
+const TOOL_MAP = {
+  captions: { label: 'Live Captions', to: '/captions', icon: Mic },
+  'read-aloud': { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
+  'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
+};
+
+export function Dashboard() {
+  const { recentTools, preferences, updatePreference } = useAccessibility();
+
+  const speechRecSupported =
+    typeof window !== 'undefined' &&
+    ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+  const speechSynthSupported =
+    typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  return (
+    <WorkspaceLayout title="Dashboard">
+      <div className="space-y-8">
+        {/* Header */}
+        <PageHeader
+          title="Your Accessibility Workspace"
+          description="Choose the way you want to experience information."
+          actions={
+            <Link to="/settings">
+              <Button variant="outline" size="sm">
+                <Settings className="w-4 h-4" aria-hidden="true" />
+                <span>Accessibility Settings</span>
+              </Button>
+            </Link>
+          }
+        />
+
+        {/* Main Tool Cards */}
+        <section aria-labelledby="tools-heading">
+          <h2 id="tools-heading" className="sr-only">
+            Accessibility Tools
+          </h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            <FeatureCard
+              icon={Mic}
+              title="Live Captions"
+              description="Convert spoken lectures and conversations into real-time readable text."
+              to="/captions"
+              actionLabel="Start Captions"
+              status={
+                speechRecSupported
+                  ? 'Browser speech recognition ready'
+                  : 'Not supported in this browser'
+              }
+            />
+
+            <FeatureCard
+              icon={Volume2}
+              title="Read Aloud"
+              description="Listen to typed text, pasted articles, or uploaded PDF documents with adjustable speed."
+              to="/read-aloud"
+              actionLabel="Open Reader"
+              status={
+                speechSynthSupported
+                  ? 'Text-to-speech ready'
+                  : 'SpeechSynthesis unavailable'
+              }
+            />
+
+            <FeatureCard
+              icon={ImageIcon}
+              title="AI Image Explainer"
+              description="Upload educational images or diagrams to generate clear, accessible descriptions."
+              to="/image-explainer"
+              actionLabel="Explain Image"
+              status="Supports JPG, PNG, WEBP"
+            />
+          </div>
+        </section>
+
+        {/* Secondary Workspace Sections */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Recently Used Tools */}
+          <section className="surface-card rounded-2xl p-6" aria-labelledby="recent-heading">
+            <div className="flex items-center gap-2 mb-4">
+              <Clock className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+              <h2 id="recent-heading" className="font-semibold text-base">
+                Recently Used (This Session)
+              </h2>
+            </div>
+            {recentTools.length === 0 ? (
+              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                No tools opened yet in this session. Select any tool above to get started.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {recentTools.map((id) => {
+                  const tool = TOOL_MAP[id];
+                  if (!tool) return null;
+                  const Icon = tool.icon;
+                  return (
+                    <li key={id}>
+                      <Link
+                        to={tool.to}
+                        className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--bg-muted)] transition-colors text-sm font-medium"
+                      >
+                        <Icon className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                        <span>{tool.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {/* Quick Accessibility Shortcuts */}
+          <section className="surface-card rounded-2xl p-6" aria-labelledby="shortcuts-heading">
+            <div className="flex items-center gap-2 mb-4">
+              <Keyboard className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+              <h2 id="shortcuts-heading" className="font-semibold text-base">
+                Quick Display Controls
+              </h2>
+            </div>
+            <div className="space-y-3">
+              <label className="flex items-center justify-between gap-3 text-sm cursor-pointer">
+                <span>High Contrast Mode</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.highContrast}
+                  onChange={(e) => updatePreference('highContrast', e.target.checked)}
+                  className="w-4 h-4 accent-[var(--accent)]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-3 text-sm cursor-pointer">
+                <span>Dark Theme</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.theme === 'dark'}
+                  onChange={(e) =>
+                    updatePreference('theme', e.target.checked ? 'dark' : 'light')
+                  }
+                  className="w-4 h-4 accent-[var(--accent)]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-3 text-sm cursor-pointer">
+                <span>Reduced Motion</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.reducedMotion}
+                  onChange={(e) => updatePreference('reducedMotion', e.target.checked)}
+                  className="w-4 h-4 accent-[var(--accent)]"
+                />
+              </label>
+            </div>
+          </section>
+
+          {/* Helpful Usage Tips */}
+          <section className="surface-card rounded-2xl p-6" aria-labelledby="tips-heading">
+            <div className="flex items-center gap-2 mb-4">
+              <Lightbulb className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+              <h2 id="tips-heading" className="font-semibold text-base">
+                Helpful Tips
+              </h2>
+            </div>
+            <ul className="space-y-2.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+              <li>Use Tab and Shift+Tab to navigate all controls with your keyboard.</li>
+              <li>PDFs uploaded to Read Aloud are processed locally in your browser.</li>
+              <li>Live Captions works best in Chromium-based browsers with microphone access.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </WorkspaceLayout>
+  );
+}

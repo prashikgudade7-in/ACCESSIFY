@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import { Menu, Accessibility } from 'lucide-react';
+import { Sidebar } from './Sidebar';
+
+export function WorkspaceLayout({ children, title }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      <Sidebar
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((prev) => !prev)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="lg:hidden sticky top-0 z-30 h-16 px-4 flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <div className="flex items-center gap-2.5 font-bold text-base">
+            <span
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
+              style={{ backgroundColor: 'var(--accent)' }}
+            >
+              <Accessibility className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span>{title || 'ACCESSIFY'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-lg border border-[var(--border-color)] text-[var(--text-primary)]"
+            aria-label="Open workspace navigation"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </header>
+
+        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

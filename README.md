@@ -1,2 +1,59 @@
-# ACCESSIFY
-AI-powered accessibility platform for inclusive learning
+# ACCESSIFY — Accessibility Without Boundaries
+
+ACCESSIFY is an AI-powered accessibility web application designed to make digital learning and information more inclusive for people with visual, hearing, and reading difficulties.
+
+## Features
+
+- **Live Captions**: Real-time speech-to-text transcription using the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), with language selection, pause/resume, auto-scroll, optional timestamps, copy, and `.txt` export.
+- **Read Aloud**: Text-to-speech reader using the `SpeechSynthesis` API and local PDF text extraction via `PDF.js` (`pdfjs-dist`), with play/pause/resume/stop, voice & speed controls, progress tracking, and comfortable reading width.
+- **AI Image Explainer**: Accessible image description interface supporting JPG, JPEG, PNG, and WEBP (up to 10 MB) with drag-and-drop upload, validation, server-side Vision AI integration, copy, and read-aloud support.
+- **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
+
+## Tech Stack
+
+- **Frontend**: React, Vite, React Router, Tailwind CSS v4, Lucide React
+- **Browser APIs**: Web Speech API (`SpeechRecognition`), `SpeechSynthesis` API
+- **PDF Processing**: `pdfjs-dist` (runs locally in the browser)
+
+## Getting Started
+
+### Installation
+
+```powershell
+npm.cmd install --legacy-peer-deps
+```
+
+### Development
+
+```powershell
+npm.cmd run dev
+```
+
+### Production Build
+
+```powershell
+npm.cmd run build
+```
+
+## Environment Variables
+
+To enable AI Image Explainer, configure a server-side Vision AI endpoint:
+
+```env
+VITE_VISION_API_URL=https://your-backend.example.com/api/explain-image
+```
+
+No API keys are stored or exposed in frontend code.
+
+## Deployment (Vercel)
+
+This repository includes `vercel.json` for React Router SPA rewrites. Connect the GitHub repository to Vercel, set `VITE_VISION_API_URL` in Project Environment Variables if using a Vision AI backend, and deploy with:
+
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+
+## Browser Compatibility
+
+- **Live Captions** requires a browser supporting the Web Speech API (such as Google Chrome or Microsoft Edge) and microphone permission.
+- **Read Aloud** requires browser `SpeechSynthesis` support.
+- **PDF Extraction** runs locally in modern browsers via `pdfjs-dist`.
