@@ -90,12 +90,12 @@ function analyzeImageLocally(file) {
           : (file.name || '').split('.').pop()?.toUpperCase() || 'IMAGE';
 
         resolve({
-          description: `This is a ${orientation} image (${width} × ${height} pixels) with ${lighting} lighting and a ${dominantTone} color tone.`,
-          mainObjects: [`${orientation} visual`, `${lighting} lighting`, `${dominantTone} tone`],
-          visualDetails: `Resolution: ${width} × ${height} px. Average brightness: ${avgBrightness}/255. File format: ${formatLabel}.`,
+          source: 'local-metadata',
+          description: `The image is ${orientation} and measures ${width} × ${height} pixels.`,
+          mainObjects: [],
+          visualDetails: `Estimated lighting: ${lighting}. Average color tone: ${dominantTone}. Average brightness: ${avgBrightness}/255. File format: ${formatLabel}.`,
           detectedText: '',
-          simpleExplanation:
-            'Analyzed locally in your browser using free client-side image processing (no API key required).',
+          simpleExplanation: 'This is a basic image-property overview only. It does not identify objects, interpret diagrams, read text, or generate an AI image description.'
         });
       } catch (err) {
         URL.revokeObjectURL(url);
@@ -139,6 +139,7 @@ export async function explainImage(file) {
     if (response.ok && contentType.includes('application/json')) {
       const data = await response.json();
       return {
+        source: 'vision-ai',
         description: data.description || '',
         mainObjects: Array.isArray(data.mainObjects) ? data.mainObjects : [],
         visualDetails: data.visualDetails || '',
