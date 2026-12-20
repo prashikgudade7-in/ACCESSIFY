@@ -23,7 +23,7 @@ export function Landing() {
 
   useDocumentTitle(
     'Accessibility Without Boundaries',
-    'Accessibility tools for digital learning: Live Captions, Read Aloud with PDF support, and image assistance.'
+    'Accessibility and communication tools for digital learning, including captions, reading support, and image assistance.'
   );
 
   useEffect(() => {
@@ -61,8 +61,8 @@ export function Landing() {
                 className="text-lg leading-relaxed mb-8 max-w-xl"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Experience a more inclusive digital world with AI-powered captions, intelligent
-                reading assistance, and accessible image descriptions.
+                Experience a more inclusive digital world with live speech captions, flexible reading
+                assistance, communication tools, and image support.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -284,7 +284,7 @@ export function Landing() {
                   step: '01',
                   title: 'Choose Your Tool',
                   description:
-                    'Open the workspace and select Live Captions, Read Aloud, or AI Image Explainer.',
+                    'Open the workspace and choose from communication, reading, captioning, and image-support tools.',
                 },
                 {
                   step: '02',
@@ -370,8 +370,7 @@ export function Landing() {
               Ready to Make Learning More Inclusive?
             </h2>
             <p className="text-base mb-8" style={{ color: 'var(--text-secondary)' }}>
-              Launch the ACCESSIFY workspace and experience Live Captions, Read Aloud, and AI Image
-              Explainer.
+              Launch the ACCESSIFY workspace and explore tools for communication, reading, captions, and image support.
             </p>
             <Link to="/dashboard">
               <Button size="lg">
