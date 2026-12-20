@@ -8,6 +8,7 @@ import {
   Keyboard,
   Clock,
   Lightbulb,
+  Hand,
 } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
@@ -21,6 +22,7 @@ const TOOL_MAP = {
   'read-aloud': { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
   'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
   'visual-talk': { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
+  'sign-language': { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
 };
 
 export function Dashboard() {
@@ -57,6 +59,7 @@ export function Dashboard() {
             <FeatureCard icon={Volume2} title="Read Aloud" description="Listen to typed text, pasted articles, or uploaded PDF documents with adjustable speed." to="/read-aloud" actionLabel="Open Reader" status={speechSynthSupported ? 'Text-to-speech ready' : 'SpeechSynthesis unavailable'} />
             <FeatureCard icon={ImageIcon} title="AI Image Explainer" description="Upload educational images or diagrams to generate clear, accessible descriptions." to="/image-explainer" actionLabel="Explain Image" status="Supports JPG, PNG, WEBP" />
             <FeatureCard icon={MessageSquareText} title="Visual Talk" description="Display typed messages in large text and turn spoken words into readable text." to="/visual-talk" actionLabel="Open Visual Talk" status={speechRecSupported && speechSynthSupported ? 'Speech tools available' : 'Some speech features may be unavailable'} />
+            <FeatureCard icon={Hand} title="Sign Language Studio" description="Explore ISL and ASL lessons from trusted learning resources and track your progress." to="/sign-language" actionLabel="Start Learning" status="ISL and ASL learning tracks" />
           </div>
         </section>
         <div className="grid lg:grid-cols-3 gap-6">
