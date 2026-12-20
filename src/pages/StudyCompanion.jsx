@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, FileText, Headphones, Save, Trash2, Sparkles, AlertCircle } from 'lucide-react';
+import { BookOpen, FileText, Headphones, Save, Trash2, Sparkles, AlertCircle, Download } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
@@ -54,6 +54,28 @@ export function StudyCompanion() {
   };
 
   const stop = () => window.speechSynthesis?.cancel();
+  const exportWorkspace = () => {
+    const content = [
+      title.trim() || 'ACCESSIFY Study Workspace',
+      '='.repeat(Math.min(60, (title.trim() || 'ACCESSIFY Study Workspace').length)),
+      '',
+      'STUDY MATERIAL',
+      material,
+      '',
+      'PERSONAL NOTES',
+      notes,
+    ].join('\\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = (title.trim().replace(/[^a-z0-9-_]+/gi, '-') || 'accessify-study-workspace') + '.txt';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus('Study workspace export started.');
+  };
   const clear = () => {
     stop();
     setTitle('');
@@ -106,6 +128,7 @@ export function StudyCompanion() {
             <Button onClick={speak} disabled={!material.trim()}><Headphones className="w-4 h-4" /> Read aloud</Button>
             <Button variant="outline" onClick={stop}>Stop audio</Button>
             <Button variant="outline" onClick={save}><Save className="w-4 h-4" /> Save study workspace</Button>
+            <Button variant="outline" onClick={exportWorkspace} disabled={!material.trim() && !notes.trim()}><Download className="w-4 h-4" /> Export study pack</Button>
             <Button variant="ghost" onClick={clear}><Trash2 className="w-4 h-4" /> Clear</Button>
           </div>
         </section>
