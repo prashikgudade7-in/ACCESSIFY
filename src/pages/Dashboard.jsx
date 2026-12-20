@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mic, Volume2, Image as ImageIcon, MessageSquareText, Settings, Keyboard, Clock, Lightbulb, Hand, BookOpen, FileText, ShieldCheck, Siren } from 'lucide-react';
+import { Mic, Volume2, Image as ImageIcon, MessageSquareText, Settings, Keyboard, Clock, Lightbulb, Hand, BookOpen, FileText, ShieldCheck, Siren, Radio } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
 import { Button } from '../components/Button';
@@ -24,6 +24,7 @@ export function Dashboard() {
       <FeatureCard icon={FileText} title="Smart Document Reader" description="Open PDF and TXT files, search extracted text, navigate pages and listen aloud." to="/smart-reader" actionLabel="Open Document Reader" status="Local PDF and TXT processing" />
       <FeatureCard icon={ShieldCheck} title="Emergency Identity Card" description="Prepare a clear communication and accessibility information card for situations when explaining needs is difficult." to="/emergency-card" actionLabel="Create Emergency Card" status="Saved locally on this device" />
       <FeatureCard icon={Siren} title="Emergency Help Alarm" description="Activate a user-controlled audible and visual alert to attract attention nearby." to="/help-alarm" actionLabel="Open Help Alarm" status="Manual activation and stop controls" />
+      <FeatureCard icon={Radio} title="ACCESSIFY CONNECT" description="Bridge face-to-face communication with large text, speech recognition, spoken messages and quick phrases." to="/connect" actionLabel="Open CONNECT" status="Speech and text communication" />
     </div></section>
     <div className="grid lg:grid-cols-3 gap-6">
       <section className="surface-card rounded-2xl p-6" aria-labelledby="recent-heading"><div className="flex items-center gap-2 mb-4"><Clock className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" /><h2 id="recent-heading" className="font-semibold text-base">Recently Used (This Session)</h2></div>{recentTools.length === 0 ? <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>No tools opened yet in this session. Select any tool above to get started.</p> : <ul className="space-y-2">{recentTools.map((id) => { const tool = TOOL_MAP[id]; if (!tool) return null; const Icon = tool.icon; return <li key={id}><Link to={tool.to} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--bg-muted)] transition-colors text-sm font-medium"><Icon className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" /><span>{tool.label}</span></Link></li>; })}</ul>}</section>
