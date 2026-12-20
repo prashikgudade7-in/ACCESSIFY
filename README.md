@@ -7,6 +7,7 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Live Captions**: Real-time speech-to-text transcription using the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), with language selection, pause/resume, auto-scroll, optional timestamps, copy, and `.txt` export.
 - **Read Aloud**: Text-to-speech reader using the `SpeechSynthesis` API and local PDF text extraction via `PDF.js` (`pdfjs-dist`), with play/pause/resume/stop, voice & speed controls, progress tracking, and comfortable reading width.
 - **AI Image Explainer**: Accessible image description interface supporting JPG, JPEG, PNG, and WEBP (up to 10 MB) with drag-and-drop upload, validation, server-side Vision AI integration, copy, and read-aloud support.
+- **Sign Language Learning Studio**: Separate ISL and ASL learning tracks, links to trusted official/educational video resources, browser-local lesson progress, and a short knowledge check. Sign demonstrations are provided by linked sources; ACCESSIFY does not generate or translate signs.
 - **Visual Talk**: Two-way communication workspace. Type a message for large on-screen display and optional speech output, or use browser speech recognition to display spoken words as text. Includes quick phrases and language selection. Transcripts are not saved by this page.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
