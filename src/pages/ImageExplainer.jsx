@@ -26,7 +26,7 @@ import {
 
 export function ImageExplainer() {
   useDocumentTitle(
-    'AI Image Explainer',
+    'Image Explainer',
     'Upload educational images or diagrams to generate clear, accessible descriptions.'
   );
   const { preferences, recordToolUsage } = useAccessibility();
@@ -174,11 +174,11 @@ export function ImageExplainer() {
   };
 
   return (
-    <WorkspaceLayout title="AI Image Explainer">
+    <WorkspaceLayout title="Image Explainer">
       <div className="max-w-5xl space-y-6">
         <PageHeader
-          title="AI Image Explainer"
-          description="Upload educational images, charts, or diagrams to receive clear, accessible descriptions."
+          title="Image Explainer"
+          description="Upload an image to inspect basic properties. Object, chart and diagram interpretation requires a configured Vision AI endpoint."
         />
 
         {error && (
@@ -283,8 +283,8 @@ export function ImageExplainer() {
             ) : !result ? (
               <EmptyState
                 icon={Sparkles}
-                title="No explanation generated yet"
-                description="Upload an image and click Explain Image to generate a structured, accessible description."
+                title="No image overview generated yet"
+                description="Upload an image and click Explain Image. Without a configured Vision AI endpoint, only basic file and pixel properties are reported."
               />
             ) : (
               <div className="space-y-5">
@@ -330,7 +330,7 @@ export function ImageExplainer() {
                   </div>
                 )}
 
-                {result.mainObjects.length > 0 && (
+                {result.source === 'vision-ai' && result.mainObjects.length > 0 && (
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
                       Main Objects
@@ -351,7 +351,7 @@ export function ImageExplainer() {
                 {result.visualDetails && (
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-                      Important Visual Details
+                      Image properties
                     </h3>
                     <p className="text-sm leading-relaxed">{result.visualDetails}</p>
                   </div>
