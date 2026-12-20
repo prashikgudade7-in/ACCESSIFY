@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Upload, Search, ChevronLeft, ChevronRight, Volume2, Square, AlertCircle, ShieldCheck, Download } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
@@ -20,6 +20,7 @@ export function SmartDocumentReader() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
   const matches = useMemo(() => { const term = query.trim().toLowerCase(); return term ? pages.flatMap((p,i) => p.toLowerCase().includes(term) ? [i] : []) : []; }, [pages, query]);
   const text = pages[page] || '';
   const loadFile = async (event) => {
@@ -46,7 +47,7 @@ export function SmartDocumentReader() {
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatus('Extracted text download started.');
   };
   const clear = () => { window.speechSynthesis?.cancel(); setPages([]); setPage(0); setName(''); setQuery(''); setError(''); setStatus(''); if (inputRef.current) inputRef.current.value = ''; };
