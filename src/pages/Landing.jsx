@@ -45,7 +45,7 @@ export function Landing() {
 
       <main id="main-content" className="flex-1">
         {/* Hero Section */}
-        <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
+        <section className="pt-6 sm:pt-8 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6 border border-[var(--border-color)] bg-[var(--accent-soft)] text-[var(--accent)]">
