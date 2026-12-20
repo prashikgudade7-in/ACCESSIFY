@@ -13,6 +13,7 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Visual Talk**: Two-way communication workspace. Type a message for large on-screen display and optional speech output, or use browser speech recognition to display spoken words as text. Includes quick phrases and language selection. Transcripts are not saved by this page.
 - **Emergency Identity Card**: Create a communication and accessibility information card with an optional trusted contact, preview or copy it, and save or clear it in browser-local storage. It does not send information to a server or contact emergency services.
 - **Emergency Help Alarm**: Manually activate a repeating browser-generated audible alert, large visual help message and optional vibration; includes an optional countdown and prominent stop control. It does not call emergency services or transmit location.
+- **ACCESSIFY CONNECT**: Two-way face-to-face communication workspace with typed large-text messages, optional speech output, browser speech recognition, adjustable display size, quick phrases and copy controls. Language selection sets recognition/output language; automatic translation is not included. Transcripts are not saved by the page.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
 ## Tech Stack
