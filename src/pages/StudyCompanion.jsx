@@ -22,11 +22,16 @@ export function StudyCompanion() {
   useEffect(() => {
     recordToolUsage('study-companion');
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      setTitle(saved.title || '');
-      setMaterial(saved.material || '');
-      setNotes(saved.notes || '');
-    } catch { /* Ignore unavailable or invalid local data. */ }
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        setTitle(typeof saved.title === 'string' ? saved.title : '');
+        setMaterial(typeof saved.material === 'string' ? saved.material : '');
+        setNotes(typeof saved.notes === 'string' ? saved.notes : '');
+      }
+    } catch {
+      setError('Previously saved study data could not be read. You can continue with a new workspace.');
+    }
+    return () => window.speechSynthesis?.cancel();
   }, [recordToolUsage]);
 
   const save = () => {
