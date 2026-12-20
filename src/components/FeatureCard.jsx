@@ -11,48 +11,25 @@ export function FeatureCard({
   badge,
   children,
 }) {
+  const statusId = `feature-status-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
-    <article className="surface-card rounded-2xl p-6 flex flex-col justify-between transition-shadow hover:shadow-md">
+    <article className="surface-card rounded-2xl p-6 flex flex-col justify-between transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:ring-offset-2">
       <div>
         <div className="flex items-start justify-between gap-4 mb-4">
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
-          >
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
             {Icon && <Icon className="w-6 h-6" aria-hidden="true" />}
           </div>
-          {badge && (
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)] border border-[var(--border-color)]">
-              {badge}
-            </span>
-          )}
+          {badge && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-muted)] text-[var(--text-secondary)] border border-[var(--border-color)]">{badge}</span>}
         </div>
-
-        <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-          {title}
-        </h3>
-        <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
-          {description}
-        </p>
-
+        <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+        <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>{description}</p>
         {children && <div className="mb-4">{children}</div>}
       </div>
-
-      <div className="pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-3">
-        {status ? (
-          <span className="text-xs font-medium text-[var(--text-secondary)]">{status}</span>
-        ) : (
-          <span />
-        )}
-        {to && (
-          <Link
-            to={to}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors"
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        )}
+      <div className="pt-4 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3">
+        {status ? <span id={statusId} className="text-xs font-medium text-[var(--text-secondary)]">{status}</span> : <span />}
+        {to && <Link to={to} aria-describedby={status ? statusId : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-hover)] focus-visible:outline-offset-4 transition-colors">
+          <span>{actionLabel}</span><ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>}
       </div>
     </article>
   );
