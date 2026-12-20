@@ -60,10 +60,12 @@ export function Documentation() {
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Drag and drop or select a JPG, JPEG, PNG, or WEBP image (up to 10 MB) and click{' '}
-            <strong>Explain Image</strong>. By default, images are analyzed locally in your browser
-            with no API key required; if a custom <code>VITE_VISION_API_URL</code> backend is
-            configured, images are sent there instead. You can copy the generated description or
-            have it read aloud.
+            <strong>Explain Image</strong>. In default local mode, ACCESSIFY reports basic image
+            properties such as dimensions, orientation and approximate colour/brightness; it does
+            not identify objects, read text or interpret diagrams. If a custom
+            <code> VITE_VISION_API_URL</code> backend is configured, the image is sent to that
+            endpoint for richer processing. Review the endpoint's privacy terms before uploading
+            an image.
           </p>
         </section>
 
