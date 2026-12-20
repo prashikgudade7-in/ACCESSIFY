@@ -18,6 +18,15 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Accessibility Audit Centre**: Review saved display preferences and browser speech API availability, and complete a locally saved manual keyboard, zoom, labeling and contrast checklist. It does not run an automated WCAG scan or certify conformance.
 - **Accessible Workspace Dashboard**: Shows the active accessibility profile, provides a direct settings shortcut, and improves feature-card keyboard focus, touch target sizing, and accessible status descriptions.
 
+## Privacy, Cookies & Data Handling
+
+- The current frontend does not require an account and does not intentionally create first-party advertising, analytics, or sign-in cookies.
+- Browser storage is used for accessibility preferences, recent tools (session-only), Study Companion content, sign-language lesson progress, the Emergency Identity Card, and the Accessibility Audit checklist. These items remain in the current browser profile unless the user clears them; they are not automatically synced.
+- PDF/TXT processing is performed in the browser. Default Image Explainer mode reads basic image properties locally; a configured `VITE_VISION_API_URL` sends the selected image to that endpoint.
+- Microphone-based speech recognition is user-initiated and handled through the browser Web Speech API. Depending on the browser, audio or speech data may be processed by a browser-vendor service.
+- The site loads Inter from Google Fonts and is delivered by its hosting provider. Those providers may receive technical request data and are governed by their own policies.
+- Read the in-app [Privacy Policy](/privacy) and [Cookies & Browser Storage Notice](/cookies) before using the app with sensitive information. These notices describe the current frontend and should be reviewed when integrations or deployment settings change.
+
 ## Tech Stack
 
 - **Frontend**: React, Vite, React Router, Tailwind CSS v4, Lucide React
