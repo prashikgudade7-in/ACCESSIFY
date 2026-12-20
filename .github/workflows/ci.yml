@@ -1,0 +1,33 @@
+name: ACCESSIFY CI
+
+on:
+  push:
+    branches:
+      - feat/accessibility-suite
+  pull_request:
+    branches:
+      - main
+      - feat/accessibility-suite
+
+permissions:
+  contents: read
+
+jobs:
+  production-build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build application
+        run: npm run build
