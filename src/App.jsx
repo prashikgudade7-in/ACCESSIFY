@@ -13,6 +13,7 @@ const ImageExplainer = lazy(() =>
 const VisualTalk = lazy(() => import('./pages/VisualTalk').then((m) => ({ default: m.VisualTalk })));
 const SignLanguageStudio = lazy(() => import('./pages/SignLanguageStudio').then((m) => ({ default: m.SignLanguageStudio })));
 const StudyCompanion = lazy(() => import('./pages/StudyCompanion').then((m) => ({ default: m.StudyCompanion })));
+const SmartDocumentReader = lazy(() => import('./pages/SmartDocumentReader').then((m) => ({ default: m.SmartDocumentReader })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Documentation = lazy(() =>
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/visual-talk" element={<VisualTalk />} />
             <Route path="/sign-language" element={<SignLanguageStudio />} />
             <Route path="/study-companion" element={<StudyCompanion />} />
+            <Route path="/smart-reader" element={<SmartDocumentReader />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/about" element={<About />} />
             <Route path="/docs" element={<Documentation />} />
