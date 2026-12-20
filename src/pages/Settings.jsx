@@ -32,7 +32,7 @@ export function Settings() {
     'Accessibility Settings',
     'Customize theme, high-contrast mode, font size, reading spacing, reduced motion, and speech preferences.'
   );
-  const { preferences, updatePreference, resetPreferences } = useAccessibility();
+  const { preferences, updatePreference, applyProfile, resetPreferences } = useAccessibility();
   const [voices, setVoices] = useState([]);
   const [resetMessage, setResetMessage] = useState('');
   const resetTimerRef = useRef(null);
@@ -81,6 +81,24 @@ export function Settings() {
             {resetMessage}
           </p>
         )}
+
+        <section className="surface-card rounded-2xl p-6 space-y-4" aria-labelledby="profiles-heading">
+          <div>
+            <h2 id="profiles-heading" className="text-lg font-semibold">Accessibility Profiles</h2>
+            <p className="text-sm text-[var(--text-secondary)] mt-1">Choose a starting setup. You can still adjust every setting below; changing an individual setting marks the profile as Custom.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {Object.entries({"default":{"label":"Default","description":"Balanced display and reading settings.","settings":{"theme":"light","highContrast":false,"fontSize":"md","comfortableSpacing":false,"reducedMotion":false}},"visual":{"label":"Visual accessibility","description":"Larger text, stronger contrast and comfortable reading spacing.","settings":{"highContrast":true,"fontSize":"xl","comfortableSpacing":true}},"hearing":{"label":"Hearing accessibility","description":"Visual-first presentation. Speech tools remain available when wanted.","settings":{"highContrast":true,"fontSize":"lg","comfortableSpacing":true}},"speech":{"label":"Speech accessibility","description":"A text-first setup with large readable controls and comfortable spacing.","settings":{"highContrast":true,"fontSize":"lg","comfortableSpacing":true}},"reading":{"label":"Reading and learning","description":"Larger text, comfortable spacing and reduced motion for reading tasks.","settings":{"fontSize":"lg","comfortableSpacing":true,"reducedMotion":true}},"combined":{"label":"Combined accessibility","description":"A high-contrast, large-text setup with comfortable spacing and reduced motion.","settings":{"highContrast":true,"fontSize":"xl","comfortableSpacing":true,"reducedMotion":true}}}).map(([id, profile]) => (
+              <button key={id} type="button" onClick={() => applyProfile(id)} aria-pressed={preferences.profile === id}
+                className={`rounded-xl border p-4 text-left transition-colors ${preferences.profile === id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-color)] hover:bg-[var(--bg-muted)]'}`}>
+                <span className="block font-semibold text-sm">{profile.label}</span>
+                <span className="block text-xs mt-1 text-[var(--text-secondary)]">{profile.description}</span>
+                {preferences.profile === id && <span className="inline-block mt-2 text-xs font-semibold text-[var(--accent)]">Currently selected</span>}
+              </button>
+            ))}
+          </div>
+          {preferences.profile === 'custom' && <p role="status" className="text-sm text-[var(--text-secondary)]">Custom settings are active.</p>}
+        </section>
 
         {/* Display Preferences */}
         <section className="surface-card rounded-2xl p-6 space-y-5" aria-labelledby="display-heading">
