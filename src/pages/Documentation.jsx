@@ -79,6 +79,16 @@ export function Documentation() {
           </p>
         </section>
 
+        <section className="surface-card rounded-2xl p-6 space-y-3">
+          <h2 className="text-lg font-semibold">5. Privacy, files &amp; microphone use</h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            ACCESSIFY does not require an account. Some tools save preferences, study notes, lesson progress, emergency-card details or audit progress in this browser. PDF and TXT processing happens locally; default Image Explainer mode reports basic image properties. If a Vision AI endpoint is configured, the image is sent to that endpoint. Microphone-based speech recognition may use a browser-vendor service, depending on your browser. Avoid entering sensitive information on shared devices or sending confidential files to services you have not reviewed.
+          </p>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Read the <Link className="underline text-[var(--accent)]" to="/privacy">Privacy Policy</Link> and <Link className="underline text-[var(--accent)]" to="/cookies">Cookies &amp; Browser Storage Notice</Link> for details and data-clearing guidance.
+          </p>
+        </section>
+
         <div>
           <Link to="/dashboard">
             <Button>
