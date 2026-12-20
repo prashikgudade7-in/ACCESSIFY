@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Copy, Eye, EyeOff, Save, ShieldCheck, Trash2, Maximize2, X } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
@@ -15,6 +15,8 @@ export function EmergencyIdentityCard() {
   const [visible, setVisible] = useState(false);
   const [displayMode, setDisplayMode] = useState(false);
   const [status, setStatus] = useState('');
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
   useEffect(() => {
     try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) setProfile({ ...EMPTY, ...JSON.parse(saved) }); }
     catch { setStatus('Saved information could not be read in this browser.'); }
@@ -22,9 +24,32 @@ export function EmergencyIdentityCard() {
   }, []);
   useEffect(() => {
     if (!displayMode) return;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setDisplayMode(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    const previousFocus = document.activeElement;
+    const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const closeButton = dialogRef.current?.querySelector('button');
+    closeButton?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setDisplayMode(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll(focusableSelector)].filter((el) => el.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
   }, [displayMode]);
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
   const save = () => {
@@ -82,7 +107,7 @@ export function EmergencyIdentityCard() {
           <Button variant="outline" onClick={clear}><Trash2 className="w-4 h-4" aria-hidden="true" />Clear saved card</Button>
         </div>
         {visible && <section className="rounded-2xl border-2 border-[var(--accent)] bg-[var(--bg-surface)] p-5 sm:p-7 space-y-4" aria-labelledby="preview-heading"><div className="flex flex-wrap items-center justify-between gap-3"><h2 id="preview-heading" className="text-xl font-bold">Emergency information</h2><Button size="sm" variant="outline" onClick={copyCard}><Copy className="w-4 h-4" />Copy card</Button></div><div className="space-y-3 text-lg sm:text-xl" aria-live="polite"><p className="font-semibold">{profile.preferredName || profile.name || 'Name not provided'}</p><p><strong>Communication:</strong> {profile.communication}</p>{profile.accessibilityNeeds && <p><strong>Accessibility needs:</strong> {profile.accessibilityNeeds}</p>}{profile.emergencyMessage && <p className="font-semibold">{profile.emergencyMessage}</p>}{profile.contactName && <p><strong>Contact:</strong> {profile.contactName}{profile.contactPhone ? ` — ${profile.contactPhone}` : ''}</p>}</div><p className="text-xs" style={{ color: 'var(--text-secondary)' }}>This is user-provided information. Please confirm details with the person when possible.</p></section>}
-        {displayMode && <div className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--bg-primary)] p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="large-card-heading">
+        {displayMode && <div ref={dialogRef} className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--bg-primary)] p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="large-card-heading" tabIndex={-1}>
           <div className="mx-auto flex min-h-full max-w-4xl flex-col justify-center gap-6">
             <div className="flex items-center justify-between gap-4"><p className="text-sm font-semibold text-[var(--text-secondary)]">ACCESSIFY · EMERGENCY COMMUNICATION CARD</p><Button variant="outline" onClick={() => setDisplayMode(false)}><X className="w-4 h-4" />Close · Esc</Button></div>
             <section className="rounded-3xl border-4 border-[var(--accent)] bg-[var(--bg-surface)] p-6 sm:p-10 space-y-6">
