@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, Accessibility } from 'lucide-react';
 import { Sidebar } from './Sidebar';
+import { Breadcrumbs } from './Breadcrumbs';
 
 export function WorkspaceLayout({ children, title }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -46,6 +47,7 @@ export function WorkspaceLayout({ children, title }) {
         </header>
 
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <Breadcrumbs />
           {children}
         </main>
       </div>
