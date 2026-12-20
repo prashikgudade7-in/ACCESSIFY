@@ -8,6 +8,7 @@ import {
   Image as ImageIcon,
   MessageSquareText,
   Hand,
+  BookOpen,
   Settings,
   Info,
   ChevronLeft,
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
   { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
   { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
+  { label: 'Study Companion', to: '/study-companion', icon: BookOpen },
   { label: 'Accessibility Settings', to: '/settings', icon: Settings },
   { label: 'About ACCESSIFY', to: '/about', icon: Info },
 ];
