@@ -10,6 +10,7 @@ import {
   Lightbulb,
   Hand,
   BookOpen,
+  FileText,
 } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
@@ -63,6 +64,7 @@ export function Dashboard() {
             <FeatureCard icon={MessageSquareText} title="Visual Talk" description="Display typed messages in large text and turn spoken words into readable text." to="/visual-talk" actionLabel="Open Visual Talk" status={speechRecSupported && speechSynthSupported ? 'Speech tools available' : 'Some speech features may be unavailable'} />
             <FeatureCard icon={Hand} title="Sign Language Studio" description="Explore ISL and ASL lessons from trusted learning resources and track your progress." to="/sign-language" actionLabel="Start Learning" status="ISL and ASL learning tracks" />
             <FeatureCard icon={BookOpen} title="Accessible Study Companion" description="Read study material, adjust text size, listen with speech and save personal notes locally." to="/study-companion" actionLabel="Open Study Companion" status="Works without AI" />
+            <FeatureCard icon={FileText} title="Smart Document Reader" description="Open PDF and TXT files, search extracted text, navigate pages and listen aloud." to="/smart-reader" actionLabel="Open Document Reader" status="Local PDF and TXT processing" />
           </div>
         </section>
         <div className="grid lg:grid-cols-3 gap-6">
