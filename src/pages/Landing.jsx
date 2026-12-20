@@ -35,6 +35,56 @@ export function Landing() {
       }
     }
   }, [location.hash]);
+
+  useEffect(() => {
+    const faqData = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Do I need an account to use ACCESSIFY?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. All accessibility tools are available immediately without signing up or creating an account.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Are my PDF documents uploaded to a server?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. PDF text extraction runs locally in your browser using PDF.js, keeping your documents private.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Which browsers support Live Captions?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Live Captions uses the Web Speech API, which works best in Chromium-based browsers such as Google Chrome and Microsoft Edge with microphone permission.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I customize font size and contrast?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Visit Accessibility Settings to adjust font scaling, high-contrast mode, dark theme, reading spacing, and reduced motion.',
+          },
+        },
+      ],
+    };
+    let script = document.querySelector('script[data-accessify-faq-schema]');
+    if (!script) {
+      script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.dataset.accessifyFaqSchema = 'true';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(faqData);
+    return () => script?.remove();
+  }, []);
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <a href="#main-content" className="skip-link">
