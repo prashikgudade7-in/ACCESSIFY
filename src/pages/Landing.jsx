@@ -23,7 +23,7 @@ export function Landing() {
 
   useDocumentTitle(
     'Accessibility Without Boundaries',
-    'AI-powered accessibility platform for digital learning: Live Captions, Read Aloud with PDF support, and AI Image Explainer.'
+    'Accessibility tools for digital learning: Live Captions, Read Aloud with PDF support, and image assistance.'
   );
 
   useEffect(() => {
@@ -142,13 +142,13 @@ export function Landing() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-semibold text-sm">AI Image Explainer</p>
+                      <p className="font-semibold text-sm">Image Explainer</p>
                       <span className="text-xs font-medium text-[var(--text-secondary)]">
                         Vision AI
                       </span>
                     </div>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">
-                      Clear, structured descriptions of diagrams, charts, and educational visuals.
+                      Basic image properties locally, with richer descriptions when a Vision AI endpoint is configured.
                     </p>
                   </div>
                 </div>
@@ -189,11 +189,11 @@ export function Landing() {
               />
               <FeatureCard
                 icon={ImageIcon}
-                title="AI IMAGE EXPLAINER"
-                description="Turn educational images and diagrams into meaningful, easy-to-understand descriptions that can also be read aloud."
+                title="IMAGE EXPLAINER"
+                description="Inspect basic image properties locally, or use a configured Vision AI endpoint for richer image descriptions."
                 to="/image-explainer"
                 actionLabel="Open Image Explainer"
-                badge="Vision AI"
+                badge="Optional Vision AI endpoint"
               />
             </div>
           </div>
@@ -231,7 +231,7 @@ export function Landing() {
                 {
                   icon: Keyboard,
                   title: 'Keyboard First',
-                  text: 'Every control is reachable and operable without a mouse.',
+                  text: 'Keyboard navigation is supported across the workspace; verify each page and control during testing.',
                 },
                 {
                   icon: Eye,
@@ -245,8 +245,8 @@ export function Landing() {
                 },
                 {
                   icon: ShieldCheck,
-                  title: 'WCAG 2.2 Guided',
-                  text: 'Built around Perceivable, Operable, Understandable, and Robust.',
+                  title: 'Accessibility Principles',
+                  text: 'Informed by the principles of perceivable, operable, understandable and robust content.',
                 },
               ].map((card) => {
                 const Icon = card.icon;
