@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Accessibility, LayoutDashboard, Mic, Volume2, Image as ImageIcon, MessageSquareText, Hand, BookOpen, FileText, ShieldCheck, Siren, Radio, Settings, Info, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Accessibility, LayoutDashboard, Mic, Volume2, Image as ImageIcon, MessageSquareText, Hand, BookOpen, FileText, ShieldCheck, Siren, Radio, ClipboardCheck, Settings, Info, ChevronLeft, ChevronRight, X } from 'lucide-react';
 const NAV_ITEMS = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard },
   { label: 'Live Captions', to: '/captions', icon: Mic },
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { label: 'Emergency Help Alarm', to: '/help-alarm', icon: Siren },
   { label: 'ACCESSIFY CONNECT', to: '/connect', icon: Radio },
   { label: 'Accessibility Settings', to: '/settings', icon: Settings },
+  { label: 'Accessibility Audit Centre', to: '/accessibility-audit', icon: ClipboardCheck },
   { label: 'About ACCESSIFY', to: '/about', icon: Info },
 ];
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
