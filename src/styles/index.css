@@ -56,33 +56,30 @@
   --focus-ring: #FACC15;
 }
 
-[data-font-size="sm"] {
-  --font-scale: 0.9375;
-}
-
-[data-font-size="md"] {
-  --font-scale: 1;
-}
-
-[data-font-size="lg"] {
-  --font-scale: 1.125;
-}
-
-[data-font-size="xl"] {
-  --font-scale: 1.25;
-}
+[data-font-size="sm"] { --font-scale: 0.9375; }
+[data-font-size="md"] { --font-scale: 1; }
+[data-font-size="lg"] { --font-scale: 1.125; }
+[data-font-size="xl"] { --font-scale: 1.25; }
 
 [data-spacing="comfortable"] {
   --line-height-base: 1.85;
   --letter-spacing-base: 0.015em;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: calc(16px * var(--font-scale));
   scroll-behavior: smooth;
-  overflow-x: hidden;
-  max-width: 100vw;
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -91,17 +88,52 @@ body {
   line-height: var(--line-height-base);
   letter-spacing: var(--letter-spacing-base);
   margin: 0;
-  overflow-x: hidden;
+  min-width: 320px;
+  width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Visible keyboard focus indicators */
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+pre,
+code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:where(input, textarea, select, button) {
+  max-width: 100%;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* Skip to main content link */
 .skip-link {
   position: absolute;
   top: -100%;
@@ -119,7 +151,6 @@ body {
   top: 1rem;
 }
 
-/* Reduced motion support */
 [data-reduced-motion="true"] *,
 [data-reduced-motion="true"] *::before,
 [data-reduced-motion="true"] *::after {
@@ -140,7 +171,6 @@ body {
   }
 }
 
-/* Utility classes mapped to theme tokens */
 .surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
