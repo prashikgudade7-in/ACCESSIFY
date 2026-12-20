@@ -289,7 +289,7 @@ export function ImageExplainer() {
             ) : (
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-color)]">
-                  <h2 className="font-semibold text-base">Image Explanation</h2>
+                  <h2 className="font-semibold text-base">{result.source === 'vision-ai' ? 'Vision AI Explanation' : 'Basic Image Properties'}</h2>
                   <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm" onClick={handleCopyDescription}>
                       {copied ? (
