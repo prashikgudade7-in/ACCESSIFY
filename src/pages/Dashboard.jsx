@@ -9,6 +9,7 @@ import {
   Clock,
   Lightbulb,
   Hand,
+  BookOpen,
 } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
@@ -23,6 +24,7 @@ const TOOL_MAP = {
   'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
   'visual-talk': { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
   'sign-language': { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
+  'study-companion': { label: 'Study Companion', to: '/study-companion', icon: BookOpen },
 };
 
 export function Dashboard() {
@@ -60,6 +62,7 @@ export function Dashboard() {
             <FeatureCard icon={ImageIcon} title="AI Image Explainer" description="Upload educational images or diagrams to generate clear, accessible descriptions." to="/image-explainer" actionLabel="Explain Image" status="Supports JPG, PNG, WEBP" />
             <FeatureCard icon={MessageSquareText} title="Visual Talk" description="Display typed messages in large text and turn spoken words into readable text." to="/visual-talk" actionLabel="Open Visual Talk" status={speechRecSupported && speechSynthSupported ? 'Speech tools available' : 'Some speech features may be unavailable'} />
             <FeatureCard icon={Hand} title="Sign Language Studio" description="Explore ISL and ASL lessons from trusted learning resources and track your progress." to="/sign-language" actionLabel="Start Learning" status="ISL and ASL learning tracks" />
+            <FeatureCard icon={BookOpen} title="Accessible Study Companion" description="Read study material, adjust text size, listen with speech and save personal notes locally." to="/study-companion" actionLabel="Open Study Companion" status="Works without AI" />
           </div>
         </section>
         <div className="grid lg:grid-cols-3 gap-6">
