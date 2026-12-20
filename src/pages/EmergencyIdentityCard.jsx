@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Eye, EyeOff, Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { Copy, Eye, EyeOff, Save, ShieldCheck, Trash2, Maximize2, X } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
@@ -13,12 +13,19 @@ export function EmergencyIdentityCard() {
   const [profile, setProfile] = useState(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [displayMode, setDisplayMode] = useState(false);
   const [status, setStatus] = useState('');
   useEffect(() => {
     try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) setProfile({ ...EMPTY, ...JSON.parse(saved) }); }
     catch { setStatus('Saved information could not be read in this browser.'); }
     setLoaded(true);
   }, []);
+  useEffect(() => {
+    if (!displayMode) return;
+    const onKeyDown = (event) => { if (event.key === 'Escape') setDisplayMode(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [displayMode]);
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
   const save = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); setStatus('Emergency card saved on this device.'); }
@@ -26,7 +33,7 @@ export function EmergencyIdentityCard() {
   };
   const clear = () => {
     if (!window.confirm('Delete the emergency card saved in this browser?')) return;
-    localStorage.removeItem(STORAGE_KEY); setProfile(EMPTY); setVisible(false); setStatus('Saved emergency card cleared from this browser.');
+    localStorage.removeItem(STORAGE_KEY); setProfile(EMPTY); setVisible(false); setDisplayMode(false); setStatus('Saved emergency card cleared from this browser.');
   };
   const cardText = [
     'ACCESSIFY — EMERGENCY INFORMATION',
@@ -71,9 +78,24 @@ export function EmergencyIdentityCard() {
         <div className="flex flex-wrap gap-3">
           <Button onClick={save}><Save className="w-4 h-4" aria-hidden="true" />Save on this device</Button>
           <Button variant="outline" onClick={() => setVisible((v) => !v)}>{visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}{visible ? 'Hide card' : 'Preview card'}</Button>
+          <Button variant="outline" onClick={() => { setVisible(true); setDisplayMode(true); }} disabled={!profile.name.trim() && !profile.preferredName.trim() && !profile.emergencyMessage.trim()}><Maximize2 className="w-4 h-4" />Show large card</Button>
           <Button variant="outline" onClick={clear}><Trash2 className="w-4 h-4" aria-hidden="true" />Clear saved card</Button>
         </div>
         {visible && <section className="rounded-2xl border-2 border-[var(--accent)] bg-[var(--bg-surface)] p-5 sm:p-7 space-y-4" aria-labelledby="preview-heading"><div className="flex flex-wrap items-center justify-between gap-3"><h2 id="preview-heading" className="text-xl font-bold">Emergency information</h2><Button size="sm" variant="outline" onClick={copyCard}><Copy className="w-4 h-4" />Copy card</Button></div><div className="space-y-3 text-lg sm:text-xl" aria-live="polite"><p className="font-semibold">{profile.preferredName || profile.name || 'Name not provided'}</p><p><strong>Communication:</strong> {profile.communication}</p>{profile.accessibilityNeeds && <p><strong>Accessibility needs:</strong> {profile.accessibilityNeeds}</p>}{profile.emergencyMessage && <p className="font-semibold">{profile.emergencyMessage}</p>}{profile.contactName && <p><strong>Contact:</strong> {profile.contactName}{profile.contactPhone ? ` — ${profile.contactPhone}` : ''}</p>}</div><p className="text-xs" style={{ color: 'var(--text-secondary)' }}>This is user-provided information. Please confirm details with the person when possible.</p></section>}
+        {displayMode && <div className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--bg-primary)] p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="large-card-heading">
+          <div className="mx-auto flex min-h-full max-w-4xl flex-col justify-center gap-6">
+            <div className="flex items-center justify-between gap-4"><p className="text-sm font-semibold text-[var(--text-secondary)]">ACCESSIFY · EMERGENCY COMMUNICATION CARD</p><Button variant="outline" onClick={() => setDisplayMode(false)}><X className="w-4 h-4" />Close · Esc</Button></div>
+            <section className="rounded-3xl border-4 border-[var(--accent)] bg-[var(--bg-surface)] p-6 sm:p-10 space-y-6">
+              <h2 id="large-card-heading" className="text-2xl sm:text-4xl font-extrabold">I MAY NEED COMMUNICATION SUPPORT</h2>
+              <p className="text-3xl sm:text-5xl font-bold break-words">{profile.preferredName || profile.name || 'Name not provided'}</p>
+              <p className="text-xl sm:text-3xl break-words"><strong>Preferred communication:</strong><br />{profile.communication}</p>
+              {profile.accessibilityNeeds && <p className="text-lg sm:text-2xl whitespace-pre-wrap break-words"><strong>Support I need:</strong><br />{profile.accessibilityNeeds}</p>}
+              {profile.emergencyMessage && <p className="rounded-2xl bg-[var(--accent-soft)] p-5 text-xl sm:text-3xl font-semibold whitespace-pre-wrap break-words">{profile.emergencyMessage}</p>}
+              {profile.contactName && <p className="text-lg sm:text-2xl break-words"><strong>Trusted contact:</strong> {profile.contactName}{profile.contactPhone ? ' · ' + profile.contactPhone : ''}</p>}
+            </section>
+            <p className="text-center text-sm text-[var(--text-secondary)]">This card displays information you entered. It does not contact emergency services.</p>
+          </div>
+        </div>}
         {status && <p role="status" aria-live="polite" className="text-sm" style={{ color: 'var(--text-secondary)' }}>{status}</p>}
       </div>
     </WorkspaceLayout>
