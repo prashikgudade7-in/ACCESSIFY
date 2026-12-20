@@ -17,23 +17,35 @@ const defaultPreferences = {
 
 export const AccessibilityContext = createContext(null);
 
-export function AccessibilityProvider({ children }) {
-  const [preferences, setPreferences] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return { ...defaultPreferences, ...JSON.parse(saved) };
-      }
-    } catch {
-      // Ignore storage errors
-    }
+function readPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaultPreferences;
+    const merged = { ...defaultPreferences, ...saved };
+    return {
+      ...merged,
+      profile: typeof merged.profile === 'string' ? merged.profile : 'default',
+      theme: ['light', 'dark'].includes(merged.theme) ? merged.theme : defaultPreferences.theme,
+      highContrast: typeof merged.highContrast === 'boolean' ? merged.highContrast : false,
+      fontSize: ['sm', 'md', 'lg', 'xl'].includes(merged.fontSize) ? merged.fontSize : defaultPreferences.fontSize,
+      comfortableSpacing: typeof merged.comfortableSpacing === 'boolean' ? merged.comfortableSpacing : false,
+      reducedMotion: typeof merged.reducedMotion === 'boolean' ? merged.reducedMotion : false,
+      speechLanguage: typeof merged.speechLanguage === 'string' && merged.speechLanguage.length <= 20 ? merged.speechLanguage : defaultPreferences.speechLanguage,
+      speechVoice: typeof merged.speechVoice === 'string' ? merged.speechVoice : '',
+      speechRate: Number.isFinite(Number(merged.speechRate)) ? Math.min(2, Math.max(0.5, Number(merged.speechRate))) : defaultPreferences.speechRate,
+    };
+  } catch {
     return defaultPreferences;
-  });
+  }
+}
+
+export function AccessibilityProvider({ children }) {
+  const [preferences, setPreferences] = useState(readPreferences);
 
   const [recentTools, setRecentTools] = useState(() => {
     try {
-      const saved = sessionStorage.getItem(RECENT_TOOLS_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const saved = JSON.parse(sessionStorage.getItem(RECENT_TOOLS_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string').slice(0, 3) : [];
     } catch {
       return [];
     }
