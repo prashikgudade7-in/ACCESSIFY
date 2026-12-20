@@ -11,6 +11,7 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Accessible Study Companion**: Paste or import TXT study material, adjust reading size and speech speed, listen with browser text-to-speech, and save notes locally. AI-generated summaries are not claimed in this version.
 - **Sign Language Learning Studio**: Separate ISL and ASL learning tracks, links to trusted official/educational video resources, browser-local lesson progress, and a short knowledge check. Sign demonstrations are provided by linked sources; ACCESSIFY does not generate or translate signs.
 - **Visual Talk**: Two-way communication workspace. Type a message for large on-screen display and optional speech output, or use browser speech recognition to display spoken words as text. Includes quick phrases and language selection. Transcripts are not saved by this page.
+- **Emergency Identity Card**: Create a communication and accessibility information card with an optional trusted contact, preview or copy it, and save or clear it in browser-local storage. It does not send information to a server or contact emergency services.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
 ## Tech Stack
@@ -61,4 +62,3 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 - **Live Captions and Visual Talk speech recognition** require a browser supporting the Web Speech API (such as Google Chrome or Microsoft Edge) and microphone permission.
 - **Read Aloud and Visual Talk speech output** require browser `SpeechSynthesis` support.
 - **PDF Extraction** runs locally in modern browsers via `pdfjs-dist`.
-
