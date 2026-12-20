@@ -12,12 +12,13 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Sign Language Learning Studio**: Separate ISL and ASL learning tracks, links to trusted official/educational video resources, browser-local lesson progress, and a short knowledge check. Sign demonstrations are provided by linked sources; ACCESSIFY does not generate or translate signs.
 - **Visual Talk**: Two-way communication workspace. Type a message for large on-screen display and optional speech output, or use browser speech recognition to display spoken words as text. Includes quick phrases and language selection. Transcripts are not saved by this page.
 - **Emergency Identity Card**: Create a communication and accessibility information card with an optional trusted contact, preview or copy it, and save or clear it in browser-local storage. It does not send information to a server or contact emergency services.
+- **Emergency Help Alarm**: Manually activate a repeating browser-generated audible alert, large visual help message and optional vibration; includes an optional countdown and prominent stop control. It does not call emergency services or transmit location.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
 ## Tech Stack
 
 - **Frontend**: React, Vite, React Router, Tailwind CSS v4, Lucide React
-- **Browser APIs**: Web Speech API (`SpeechRecognition`), `SpeechSynthesis` API
+- **Browser APIs**: Web Speech API (`SpeechRecognition`), `SpeechSynthesis` API, Web Audio API, Vibration API (where supported)
 - **PDF Processing**: `pdfjs-dist` (runs locally in the browser)
 
 ## Getting Started
@@ -61,4 +62,5 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 
 - **Live Captions and Visual Talk speech recognition** require a browser supporting the Web Speech API (such as Google Chrome or Microsoft Edge) and microphone permission.
 - **Read Aloud and Visual Talk speech output** require browser `SpeechSynthesis` support.
+- **Emergency Help Alarm audio** requires Web Audio API support and a user interaction; sound output depends on device settings.
 - **PDF Extraction** runs locally in modern browsers via `pdfjs-dist`.
