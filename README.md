@@ -15,6 +15,7 @@ ACCESSIFY is an accessibility-focused web application designed to make digital l
 - **Emergency Help Alarm**: Manually activate a repeating browser-generated audible alert, large visual help message and optional vibration; includes an optional countdown and prominent stop control. It does not call emergency services or transmit location.
 - **ACCESSIFY CONNECT**: Two-way face-to-face communication workspace with typed large-text messages, optional speech output, browser speech recognition, adjustable display size, quick phrases and copy controls. Language selection sets recognition/output language; automatic translation is not included. Transcripts are not saved by the page.
 - **Accessibility Settings & Profiles**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings. Includes Default, Visual, Hearing, Speech, Reading & Learning, and Combined profiles; individual settings remain editable and switch the active profile to Custom.
+- **Accessible Workspace Dashboard**: Shows the active accessibility profile, provides a direct settings shortcut, and improves feature-card keyboard focus, touch target sizing, and accessible status descriptions.
 
 ## Tech Stack
 
