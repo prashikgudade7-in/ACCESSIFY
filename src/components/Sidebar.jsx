@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   Hand,
   BookOpen,
+  FileText,
   Settings,
   Info,
   ChevronLeft,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
   { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
   { label: 'Study Companion', to: '/study-companion', icon: BookOpen },
+  { label: 'Smart Document Reader', to: '/smart-reader', icon: FileText },
   { label: 'Accessibility Settings', to: '/settings', icon: Settings },
   { label: 'About ACCESSIFY', to: '/about', icon: Info },
 ];
