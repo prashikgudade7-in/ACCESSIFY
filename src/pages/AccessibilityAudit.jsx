@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, Keyboard, Eye, Volume2, Contrast, RotateCcw, CheckCircle2, CircleHelp } from 'lucide-react';
+import { ClipboardCheck, Eye, Volume2, Contrast, RotateCcw, CircleHelp } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
@@ -50,7 +50,7 @@ export function AccessibilityAudit() {
       <PageHeader title="Accessibility Audit Centre" description="Review your current setup and complete practical checks. This is a self-assessment aid, not an automated WCAG audit or certification." />
       <section className="surface-card rounded-2xl p-5 sm:p-6" aria-labelledby="settings-status">
         <div className="flex items-center gap-2 mb-2"><Eye className="w-5 h-5 text-[var(--accent)]" aria-hidden="true"/><h2 id="settings-status" className="text-lg font-semibold">Current accessibility settings</h2></div>
-        <p className="text-sm text-[var(--text-secondary)] mb-3">Detected from this ACCESSIFY session. These values do not prove that every page or third-party tool is accessible.</p>
+        <p className="text-sm text-[var(--text-secondary)] mb-3">Detected from this ACCESSIFY session. These values do not prove that every page or third-party tool is accessible. Checklist progress is self-reported, not independently verified.</p>
         <Status label="Color theme" value={preferences.theme === 'dark' ? 'Dark' : 'Light'} />
         <Status label="High-contrast mode" value={preferences.highContrast ? 'Enabled' : 'Disabled'} />
         <Status label="Interface text size" value={{sm:'Small',md:'Medium',lg:'Large',xl:'Extra large'}[preferences.fontSize] || preferences.fontSize} />
@@ -69,7 +69,7 @@ export function AccessibilityAudit() {
       <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4" aria-labelledby="manual-checks">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2"><ClipboardCheck className="w-5 h-5 text-[var(--accent)]" aria-hidden="true"/><h2 id="manual-checks" className="text-lg font-semibold">Manual accessibility checklist</h2></div>
-          <span className="text-sm font-semibold" role="status" aria-live="polite">{done} of {CHECKS.length} checked ({Math.round(done / CHECKS.length * 100)}%)</span>
+          <span className="text-sm font-semibold" role="status" aria-live="polite">{done} of {CHECKS.length} self-reported checks marked complete ({Math.round(done / CHECKS.length * 100)}%)</span>
         </div>
         <div className="h-2 rounded-full bg-[var(--bg-muted)] overflow-hidden" role="progressbar" aria-label="Manual checklist progress" aria-valuemin="0" aria-valuemax={CHECKS.length} aria-valuenow={done}><div className="h-full bg-[var(--accent)] transition-[width]" style={{ width: `${done / CHECKS.length * 100}%` }} /></div>
         <div className="space-y-3">{CHECKS.map((item) => <label key={item.id} className="flex items-start gap-3 rounded-xl border border-[var(--border-color)] p-3 cursor-pointer"><input type="checkbox" checked={!!completed[item.id]} onChange={() => toggle(item.id)} className="mt-1 w-5 h-5 shrink-0 accent-[var(--accent)]"/><span className="text-sm leading-relaxed">{item.label}</span></label>)}</div>
