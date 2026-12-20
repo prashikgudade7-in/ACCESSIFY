@@ -56,8 +56,15 @@ export function SignLanguageStudio() {
   useEffect(() => {
     recordToolUsage('sign-language');
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setCompleted(JSON.parse(saved));
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        setCompleted(Object.fromEntries(
+          Object.entries(saved).filter(([id, value]) =>
+            Object.values(TRACKS).some((item) => item.lessons.some((lesson) => lesson.id === id)) &&
+            typeof value === 'boolean'
+          )
+        ));
+      }
     } catch {
       // Keep progress available for this session if storage is blocked.
     }
