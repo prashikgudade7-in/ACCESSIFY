@@ -16,7 +16,6 @@ export function EmergencyIdentityCard() {
   const [displayMode, setDisplayMode] = useState(false);
   const [status, setStatus] = useState('');
   const dialogRef = useRef(null);
-  const closeButtonRef = useRef(null);
   useEffect(() => {
     try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) setProfile({ ...EMPTY, ...JSON.parse(saved) }); }
     catch { setStatus('Saved information could not be read in this browser.'); }
