@@ -97,7 +97,8 @@ export function Dashboard() {
         </section>
 
         <VisualAlert />
-\n        {/* Secondary Workspace Sections */}
+
+        {/* Secondary Workspace Sections */}
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Recently Used Tools */}
           <section className="surface-card rounded-2xl p-6" aria-labelledby="recent-heading">
