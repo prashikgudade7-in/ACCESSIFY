@@ -34,6 +34,8 @@ test('production preview serves the app shell, built assets, and SPA routes', as
   assert.ok(scriptPath, 'production HTML should reference a built JavaScript entry');
   const scriptResponse = await fetch(new URL(scriptPath, origin));
   assert.equal(scriptResponse.status, 200);
+  assert.equal(scriptResponse.headers.get('content-type')?.includes('javascript'), true);
+  assert.equal((await scriptResponse.text()).includes('sourceMappingURL='), false, 'production bundle should not expose source-map references');
 
   const stylesheetPath = html.match(/<link[^>]+href="([^"]+\.css)"/)?.[1];
   if (stylesheetPath) {
@@ -41,7 +43,7 @@ test('production preview serves the app shell, built assets, and SPA routes', as
     assert.equal(stylesheetResponse.status, 200);
   }
 
-  for (const route of ['/dashboard', '/captions', '/read-aloud', '/image-explainer', '/settings']) {
+  for (const route of ['/dashboard', '/captions', '/read-aloud', '/image-explainer', '/settings', '/about', '/documentation', '/privacy', '/cookies', '/this-route-does-not-exist']) {
     const routeResponse = await fetch(new URL(route, origin));
     assert.equal(routeResponse.status, 200, `SPA route ${route} should serve the app shell`);
     assert.match(await routeResponse.text(), /<div id="root"><\/div>/);
