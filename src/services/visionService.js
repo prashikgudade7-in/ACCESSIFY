@@ -48,6 +48,34 @@ function normalizeVisionResult(data) {
   };
 }
 
+async function prepareVisionImage(file) {
+  if (typeof createImageBitmap !== 'function') return file;
+  let bitmap;
+  let canvas;
+  try {
+    bitmap = await createImageBitmap(file);
+    const maxDimension = 2048;
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= 3 * 1024 * 1024) return file;
+
+    canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: true });
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, 'image/webp', 0.88);
+    });
+    return blob || file;
+  } catch {
+    return file;
+  } finally {
+    bitmap?.close();
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+  }
+}
+
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -191,7 +219,8 @@ export async function explainImage(file) {
       throw new Error('The Vision AI endpoint must use HTTP or HTTPS.');
     }
 
-    const imageBase64 = await fileToBase64(file);
+    const preparedImage = await prepareVisionImage(file);
+    const imageBase64 = await fileToBase64(preparedImage);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000);
     let response;
@@ -201,8 +230,8 @@ export async function explainImage(file) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           imageBase64,
-          mimeType: file.type === 'image/jpg' ? 'image/jpeg' : (file.type || (file.name.toLowerCase().endsWith('.png') ? 'image/png' :
-            file.name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg')),
+          mimeType: preparedImage.type || (file.type === 'image/jpg' ? 'image/jpeg' : (file.type || (file.name.toLowerCase().endsWith('.png') ? 'image/png' :
+            file.name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'))),
         }),
         signal: controller.signal,
       });
