@@ -241,6 +241,7 @@ export async function extractTextFromPdf(file, options = {}) {
 
     return {
       text: fullText,
+      pages: pageTexts,
       pageCount: pdf.numPages,
       usedRemoteOcr,
       ocrPageCount: pagesNeedingOcr.length,
