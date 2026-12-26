@@ -61,12 +61,29 @@ function fileToBase64(file) {
   });
 }
 
+async function detectTextLocally(image) {
+  if (typeof window === 'undefined' || typeof window.TextDetector !== 'function') {
+    return '';
+  }
+  try {
+    const detector = new window.TextDetector();
+    const blocks = await detector.detect(image);
+    return blocks
+      .map((block) => typeof block.rawValue === 'string' ? block.rawValue.trim() : '')
+      .filter(Boolean)
+      .join('\\n')
+      .slice(0, 12000);
+  } catch {
+    return '';
+  }
+}
+
 function analyzeImageLocally(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
 
-    img.onload = () => {
+    img.onload = async () => {
       try {
         const width = img.naturalWidth;
         const height = img.naturalHeight;
