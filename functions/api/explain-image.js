@@ -7,6 +7,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://accessify.pages.dev',
   'https://accessify-nine.vercel.app',
   'https://accessify-mindverse2.vercel.app',
+  'https://accessify-git-main-mindverse2.vercel.app',
 ]);
 
 function isAllowedOrigin(value) {
