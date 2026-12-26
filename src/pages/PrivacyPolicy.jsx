@@ -41,10 +41,10 @@ export function PrivacyPolicy() {
           </h2>
           <p>
             Selectable PDF text is extracted locally in your browser using PDF.js. If scanned pages
-            have no selectable text, Read Aloud offers an optional OCR action. Only after you choose
-            Run OCR on scanned pages are rendered images of those pages sent to the configured Vision
-            AI endpoint; the original PDF file is not uploaded. OCR is limited to 20 scanned pages per
-            document. When you select Explain Image, that image is also sent to the deployment&apos;s
+            have no selectable text, Read Aloud offers an optional OCR action. It first tries browser
+            OCR where supported; if that cannot read a page, only rendered images of scanned pages may
+            be sent to the configured Vision AI endpoint after you approve OCR. The original PDF file
+            is not uploaded. OCR is limited to 20 scanned pages per document. When you select Explain Image, that image is also sent to the deployment&apos;s
             configured Vision AI endpoint if the service is enabled. The service may process images
             using Cloudflare Workers AI. If Vision AI is unavailable, image analysis falls back to
             basic local metadata and browser OCR only where supported. Do not submit sensitive or
