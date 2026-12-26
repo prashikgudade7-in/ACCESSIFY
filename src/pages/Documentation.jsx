@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Mic, Volume2, Image as ImageIcon, Settings, ArrowRight } from 'lucide-react';
+import { BookOpen, Mic, Volume2, Image as ImageIcon, BookOpenText, Settings, ArrowRight } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Button } from '../components/Button';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 export function Documentation() {
   useDocumentTitle(
     'Documentation',
-    'Learn how to use ACCESSIFY Live Captions, Read Aloud, AI Image Explainer, and Accessibility Settings.'
+    'Learn how to use ACCESSIFY captions, reading tools, image explanations, Learning Simplifier, and accessibility controls.'
   );
 
   return (
@@ -71,7 +71,20 @@ export function Documentation() {
         </section>
 
         <section className="surface-card rounded-2xl p-6 space-y-3">
-          <h2 className="text-lg font-semibold">4. Voice Navigation &amp; Quick Communication</h2>
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <BookOpenText className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
+            <span>4. Learning Simplifier</span>
+          </h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Paste a study passage and choose Plain Language, Study Notes, or Key Points. Select
+            Simplify to send the passage to the configured text AI endpoint. If AI is not enabled,
+            ACCESSIFY uses a clearly labelled local quick-format fallback. Review the result against
+            your original notes, especially for formulas, numbers, and technical definitions.
+          </p>
+        </section>
+
+        <section className="surface-card rounded-2xl p-6 space-y-3">
+          <h2 className="text-lg font-semibold">5. Voice Navigation &amp; Quick Communication</h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Activate Voice Navigation from the workspace toolbar to use spoken route and display
             commands. Microphone access starts only after you turn it on. The Quick Communication
@@ -83,7 +96,7 @@ export function Documentation() {
         <section className="surface-card rounded-2xl p-6 space-y-3">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
-            <span>5. Accessibility Settings</span>
+            <span>6. Accessibility Settings</span>
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Customize Light/Dark theme, High-Contrast mode, interface font size (Small to Extra
