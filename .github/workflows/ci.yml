@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: Audit dependencies
         run: npm audit --audit-level=high
+      - name: Test source integrity
+        run: npm run test:source
       - name: Test API validation
         run: npm run test:api
       - name: Build production bundle
@@ -58,6 +60,8 @@ jobs:
         run: npm.cmd ci
       - name: Audit dependencies
         run: npm.cmd audit --audit-level=high
+      - name: Test source integrity
+        run: npm.cmd run test:source
       - name: Test API validation
         run: npm.cmd run test:api
       - name: Build production bundle
