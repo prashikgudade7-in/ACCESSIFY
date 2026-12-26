@@ -150,3 +150,53 @@ body {
 .text-muted {
   color: var(--text-secondary);
 }
+
+
+/* Accessible interaction defaults */
+button, a, input, select, textarea, summary {
+  touch-action: manipulation;
+}
+
+button:not([aria-hidden="true"]), a, input, select {
+  scroll-margin-block: 1rem;
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+
+::selection {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .surface-card {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (max-width: 640px) {
+  button, a[role="button"], input[type="checkbox"], input[type="radio"] {
+    min-height: 44px;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    min-width: 20px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border-color: #334155;
+    --text-secondary: #334155;
+  }
+  [data-theme="dark"] {
+    --border-color: #CBD5E1;
+    --text-secondary: #E2E8F0;
+  }
+}
