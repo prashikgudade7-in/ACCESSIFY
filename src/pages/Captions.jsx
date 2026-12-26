@@ -37,7 +37,7 @@ export function Captions() {
     'Live Captions',
     'Convert spoken lectures and conversations into real-time readable captions in your browser.'
   );
-  const { preferences, recordToolUsage } = useAccessibility();
+  const { preferences, updatePreference, recordToolUsage } = useAccessibility();
   const supported = isSpeechRecognitionSupported();
 
   const [language, setLanguage] = useState(preferences.speechLanguage || 'en-US');
@@ -291,7 +291,7 @@ export function Captions() {
               <select
                 id="caption-language"
                 value={language}
-                onChange={(e) => setLanguage(e.target.value)}
+                onChange={(e) => {\n                  setLanguage(e.target.value);\n                  updatePreference('speechLanguage', e.target.value);\n                }}
                 disabled={status === 'listening'}
                 className="px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm"
               >
@@ -361,6 +361,12 @@ export function Captions() {
             </div>
           </div>
         </section>
+
+        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          Privacy note: microphone access starts only when you select Start Listening. Speech
+          recognition is provided by your browser and may process audio using its speech service;
+          ACCESSIFY does not store a recording.
+        </p>
 
         {/* Transcript Area */}
         <section
