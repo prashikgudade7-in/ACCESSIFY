@@ -5,6 +5,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const MAX_PDF_SIZE_BYTES = 20 * 1024 * 1024;
 const MAX_PDF_PAGES = 200;
+const MAX_OCR_PAGES = 20;
+const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
 
 async function hasPdfSignature(file) {
   const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
@@ -13,7 +15,117 @@ async function hasPdfSignature(file) {
     header[2] === 0x44 && header[3] === 0x46 && header[4] === 0x2d;
 }
 
-export async function extractTextFromPdf(file) {
+function getVisionEndpoint() {
+  return import.meta.env.VITE_VISION_API_URL?.trim() ||
+    (typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev')
+      ? '/api/explain-image'
+      : '');
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      resolve(result.includes(',') ? result.split(',')[1] : result);
+    };
+    reader.onerror = () => reject(new Error('Could not prepare a PDF page for OCR.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function canvasToJpeg(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Could not render a PDF page for OCR.'));
+    }, 'image/jpeg', 0.82);
+  });
+}
+
+async function recognizePageText(canvas, endpoint, pageNumber) {
+  const blob = await canvasToJpeg(canvas);
+  if (blob.size > MAX_IMAGE_SIZE_BYTES) {
+    throw new Error(`Page ${pageNumber} is too large to send for OCR. Try a lower-resolution scan.`);
+  }
+
+  const imageBase64 = await blobToBase64(blob);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ imageBase64, mimeType: 'image/jpeg' }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error(`OCR timed out while processing PDF page ${pageNumber}.`);
+    }
+    throw new Error('Could not connect to the configured Vision AI service for OCR.');
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('The Vision AI OCR service returned an invalid response.');
+  }
+
+  if (response.status === 503 && data?.code === 'AI_BINDING_NOT_CONFIGURED') {
+    throw new Error('Vision AI is not enabled for this deployment. PDF OCR cannot run until the service is configured.');
+  }
+  if (!response.ok) {
+    throw new Error(data?.error || `OCR failed on PDF page ${pageNumber} (HTTP ${response.status}).`);
+  }
+  return typeof data.detectedText === 'string' ? data.detectedText.trim().slice(0, 12000) : '';
+}
+
+async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
+  const endpoint = getVisionEndpoint();
+  if (!endpoint) {
+    throw new Error('Scanned PDF OCR requires a configured Vision AI endpoint. Your PDF has not been uploaded.');
+  }
+  if (pageNumbers.length > MAX_OCR_PAGES) {
+    throw new Error(`This PDF has ${pageNumbers.length} scanned pages. OCR is limited to ${MAX_OCR_PAGES} pages per document.`);
+  }
+
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas rendering is unavailable in this browser.');
+
+  const recognizedPages = [];
+  try {
+    for (let index = 0; index < pageNumbers.length; index += 1) {
+      const pageNumber = pageNumbers[index];
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 1.45 });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvasContext: context, viewport }).promise;
+      const detectedText = await recognizePageText(canvas, endpoint, pageNumber);
+      recognizedPages.push({ pageNumber, text: detectedText });
+      page.cleanup();
+      onProgress?.({ current: index + 1, total: pageNumbers.length, pageNumber });
+    }
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+
+  return recognizedPages;
+}
+
+/**
+ * Extract selectable PDF text locally. Remote OCR is opt-in and only sends
+ * rendered pages that have no selectable text to the configured Vision AI API.
+ */
+export async function extractTextFromPdf(file, options = {}) {
+  const { allowRemoteOcr = false, onProgress } = options;
   if (!file) throw new Error('No file provided.');
   if (file.size > MAX_PDF_SIZE_BYTES) {
     throw new Error('PDF is too large. Maximum supported size is 20 MB.');
@@ -38,6 +150,7 @@ export async function extractTextFromPdf(file) {
     }
 
     const pageTexts = [];
+    const pagesNeedingOcr = [];
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum += 1) {
       const page = await pdf.getPage(pageNum);
       const content = await page.getTextContent();
@@ -45,18 +158,45 @@ export async function extractTextFromPdf(file) {
         .filter((item) => typeof item.str === 'string')
         .map((item) => item.str)
         .filter(Boolean);
-      pageTexts.push(strings.join(' '));
+      const pageText = strings.join(' ').trim();
+      pageTexts.push(pageText);
+      if (!pageText) pagesNeedingOcr.push(pageNum);
       page.cleanup();
     }
 
-    const fullText = pageTexts.join('\n\n').trim();
-    if (!fullText) {
-      throw new Error(
-        'No selectable text was found in this PDF. It may be a scanned image-only document; OCR support is not available in this build yet.'
+    if (pagesNeedingOcr.length > 0 && !allowRemoteOcr) {
+      const error = new Error(
+        `This PDF contains ${pagesNeedingOcr.length} page(s) without selectable text. You can keep the local text extraction, or explicitly approve sending only those scanned pages to Vision AI for OCR.`
       );
+      error.code = 'SCANNED_PDF_NEEDS_OCR';
+      error.selectableText = pageTexts.join('\n\n').trim();
+      error.scannedPageCount = pagesNeedingOcr.length;
+      throw error;
     }
 
-    return { text: fullText, pageCount: pdf.numPages };
+    let usedRemoteOcr = false;
+    if (pagesNeedingOcr.length > 0 && allowRemoteOcr) {
+      const recognizedPages = await runScannedPdfOcr(pdf, pagesNeedingOcr, onProgress);
+      for (const result of recognizedPages) {
+        pageTexts[result.pageNumber - 1] = result.text
+          ? `[OCR — page ${result.pageNumber}]\n${result.text}`
+          : `[No readable text detected on page ${result.pageNumber}]`;
+      }
+      usedRemoteOcr = true;
+    }
+
+    const fullText = pageTexts
+      .map((pageText, index) => pageText || `[No selectable text on page ${index + 1}]`)
+      .join('\n\n')
+      .trim();
+    if (!fullText) throw new Error('No readable text was found in this PDF.');
+
+    return {
+      text: fullText,
+      pageCount: pdf.numPages,
+      usedRemoteOcr,
+      ocrPageCount: pagesNeedingOcr.length,
+    };
   } catch (error) {
     if (error?.name === 'PasswordException') {
       throw new Error('This PDF is password-protected. Please provide an unlocked PDF.');
