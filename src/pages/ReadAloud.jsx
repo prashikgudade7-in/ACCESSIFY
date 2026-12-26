@@ -8,6 +8,8 @@ import {
   FileText,
   AlertCircle,
   Volume2,
+  Mic,
+  MicOff,
 } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { Button } from '../components/Button';
@@ -24,6 +26,7 @@ import {
   resumeSpeaking,
   stopSpeaking,
 } from '../services/speechSynthesis';
+import { isSpeechRecognitionSupported, createSpeechRecognition } from '../services/speechRecognition';
 
 export function ReadAloud() {
   useDocumentTitle(
@@ -32,6 +35,7 @@ export function ReadAloud() {
   );
   const { preferences, recordToolUsage } = useAccessibility();
   const supported = isSpeechSynthesisSupported();
+  const dictationSupported = isSpeechRecognitionSupported();
 
   const [text, setText] = useState('');
   const [voices, setVoices] = useState([]);
@@ -45,6 +49,11 @@ export function ReadAloud() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfInfo, setPdfInfo] = useState(null);
   const [error, setError] = useState('');
+  const [dictating, setDictating] = useState(false);
+  const [dictationPreview, setDictationPreview] = useState('');
+  const [pendingOcrFile, setPendingOcrFile] = useState(null);
+  const [ocrProgress, setOcrProgress] = useState(null);
+  const dictationRef = useRef(null);
 
   const fileInputRef = useRef(null);
 
@@ -69,11 +78,64 @@ export function ReadAloud() {
     };
   }, [supported]);
 
+
+  useEffect(() => () => {
+    if (dictationRef.current) {
+      try { dictationRef.current.stop(); } catch { /* already stopped */ }
+    }
+  }, []);
+
+  const startDictation = () => {
+    if (!dictationSupported || dictating) return;
+    setError('');
+    try {
+      const recognition = createSpeechRecognition({
+        lang: preferences.speechLanguage || 'en-US',
+        continuous: true,
+        interimResults: true,
+        onStart: () => setDictating(true),
+        onResult: ({ finalChunk, interimChunk }) => {
+          if (finalChunk.trim()) {
+            setText((previous) => [previous.trimEnd(), finalChunk.trim()].filter(Boolean).join(' '));
+          }
+          setDictationPreview(interimChunk);
+        },
+        onError: (code) => {
+          setError(code === 'not-allowed'
+            ? 'Microphone permission was denied. Allow microphone access to dictate text.'
+            : `Dictation error: ${code}`);
+          setDictating(false);
+        },
+        onEnd: () => {
+          dictationRef.current = null;
+          setDictating(false);
+          setDictationPreview('');
+        },
+      });
+      dictationRef.current = recognition;
+      recognition.start();
+    } catch (err) {
+      dictationRef.current = null;
+      setDictating(false);
+      setError(err.message || 'Could not start dictation.');
+    }
+  };
+
+  const stopDictation = () => {
+    if (dictationRef.current) {
+      try { dictationRef.current.stop(); } catch { /* already stopped */ }
+    }
+    dictationRef.current = null;
+    setDictating(false);
+    setDictationPreview('');
+  };
+
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const charCount = text.length;
 
   const handlePlay = () => {
     if (!supported || !text.trim()) return;
+    if (dictating) stopDictation();
     setError('');
 
     if (playbackState === 'paused') {
@@ -119,9 +181,12 @@ export function ReadAloud() {
   };
 
   const handleClear = () => {
+    stopDictation();
     handleStop();
     setText('');
     setPdfInfo(null);
+    setPendingOcrFile(null);
+    setOcrProgress(null);
     setError('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -133,7 +198,12 @@ export function ReadAloud() {
     if (!file) return;
 
     setError('');
+    setPendingOcrFile(null);
+    setOcrProgress(null);
+    setPdfInfo(null);
+    setText('');
     setPdfLoading(true);
+    stopDictation();
     handleStop();
 
     try {
@@ -141,6 +211,10 @@ export function ReadAloud() {
       setText(result.text);
       setPdfInfo({ name: file.name, pages: result.pageCount });
     } catch (err) {
+      if (err.code === 'SCANNED_PDF_NEEDS_OCR') {
+        setPendingOcrFile(file);
+        setText(err.selectableText || '[No selectable text was found. Scanned-page OCR has not been run.]');
+      }
       setError(err.message || 'Failed to extract text from PDF.');
     } finally {
       setPdfLoading(false);
@@ -148,6 +222,42 @@ export function ReadAloud() {
         fileInputRef.current.value = '';
       }
     }
+  };
+
+
+  const handleRemoteOcr = async () => {
+    if (!pendingOcrFile) return;
+    setError('');
+    setPdfLoading(true);
+    setOcrProgress({ current: 0, total: 1, pageNumber: null });
+    stopDictation();
+    handleStop();
+    try {
+      const result = await extractTextFromPdf(pendingOcrFile, {
+        allowRemoteOcr: true,
+        onProgress: setOcrProgress,
+      });
+      setText(result.text);
+      setPdfInfo({
+        name: pendingOcrFile.name,
+        pages: result.pageCount,
+        ocrPages: result.ocrPageCount,
+        usedRemoteOcr: result.usedRemoteOcr,
+        remoteOcrPages: result.remoteOcrPageCount,
+      });
+      setPendingOcrFile(null);
+      setError('');
+    } catch (err) {
+      setError(err.message || 'OCR could not process this PDF.');
+    } finally {
+      setPdfLoading(false);
+      setOcrProgress(null);
+    }
+  };
+
+  const cancelRemoteOcr = () => {
+    setPendingOcrFile(null);
+    setError('');
   };
 
   return (
@@ -191,6 +301,23 @@ export function ReadAloud() {
           </div>
         )}
 
+        {pendingOcrFile && (
+          <section className="surface-card rounded-2xl p-5 space-y-3 border border-[var(--accent)]" aria-labelledby="scanned-pdf-ocr-heading">
+            <h2 id="scanned-pdf-ocr-heading" className="font-semibold">Scanned pages detected</h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              {pendingOcrFile.name} contains pages without selectable text. You can keep the locally extracted text or run OCR. ACCESSIFY first tries browser OCR where supported; if it cannot read a scanned page, only that page image may be sent to the configured Vision AI service after this approval. The original PDF file is not uploaded. OCR is limited to 20 scanned pages per document.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={handleRemoteOcr} disabled={pdfLoading}>Run OCR on scanned pages</Button>
+              <Button variant="outline" onClick={cancelRemoteOcr} disabled={pdfLoading}>Keep local text only</Button>
+            </div>
+          </section>
+        )}
+
+        {dictationPreview && (
+          <p className="text-sm text-[var(--text-secondary)]" role="status" aria-live="polite">Hearing: {dictationPreview}</p>
+        )}
+
         {error && (
           <div
             role="alert"
@@ -208,7 +335,7 @@ export function ReadAloud() {
               <span className="font-medium">{pdfInfo.name}</span>
               <span style={{ color: 'var(--text-secondary)' }}>({pdfInfo.pages} pages)</span>
             </div>
-            <span className="text-xs font-medium text-[#16A34A]">Processed locally</span>
+            <span className="text-xs font-medium text-[#16A34A]">{pdfInfo.ocrPages ? (pdfInfo.usedRemoteOcr ? `OCR complete (${pdfInfo.remoteOcrPages} page(s) sent to Vision AI)` : 'OCR completed in browser') : 'Processed locally'}</span>
           </div>
         )}
 
@@ -241,11 +368,23 @@ export function ReadAloud() {
               <span>Stop</span>
             </Button>
 
+            {dictationSupported && (
+              <Button
+                variant={dictating ? 'secondary' : 'outline'}
+                size="lg"
+                onClick={dictating ? stopDictation : startDictation}
+                aria-pressed={dictating}
+              >
+                {dictating ? <MicOff className="w-4 h-4" aria-hidden="true" /> : <Mic className="w-4 h-4" aria-hidden="true" />}
+                <span>{dictating ? 'Stop Dictation' : 'Dictate Text'}</span>
+              </Button>
+            )}
+
             <Button
               variant="ghost"
               size="lg"
               onClick={handleClear}
-              disabled={!text && !pdfInfo}
+              disabled={!text && !pdfInfo && !pendingOcrFile}
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               <span>Clear</span>
@@ -351,7 +490,7 @@ export function ReadAloud() {
           </div>
 
           {pdfLoading ? (
-            <LoadingState message="Extracting text from PDF..." />
+            <LoadingState message={ocrProgress ? `Running OCR on scanned page ${ocrProgress.pageNumber || ocrProgress.current} of ${ocrProgress.total}...` : "Extracting text from PDF..."} />
           ) : (
             <textarea
               id="read-aloud-textarea"

@@ -44,7 +44,8 @@ export function ImageExplainer() {
   const fileInputRef = useRef(null);
   const requestIdRef = useRef(0);
   const copyTimerRef = useRef(null);
-  const hasExternalVisionApi = Boolean(import.meta.env.VITE_VISION_API_URL?.trim());
+  const hasExternalVisionApi = Boolean(import.meta.env.VITE_VISION_API_URL?.trim()) ||
+    (typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev'));
 
   useEffect(() => {
     recordToolUsage('image-explainer');
@@ -180,6 +181,13 @@ export function ImageExplainer() {
           title="AI Image Explainer"
           description="Upload educational images, charts, or diagrams to receive clear, accessible descriptions."
         />
+
+        <p className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+          Privacy note: your image is sent to the configured Vision AI service only after you select
+          <strong className="text-[var(--text-primary)]"> Explain Image</strong> and only when that
+          service is enabled. If it is unavailable, ACCESSIFY uses local image metadata analysis.
+          Avoid uploading confidential images.
+        </p>
 
         {error && (
           <div

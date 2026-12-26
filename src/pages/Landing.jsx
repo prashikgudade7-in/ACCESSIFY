@@ -12,6 +12,7 @@ import {
   Sparkles,
   BookOpen,
   Accessibility,
+  MessageSquareText,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Button } from '../components/Button';
@@ -23,7 +24,7 @@ export function Landing() {
 
   useDocumentTitle(
     'Accessibility Without Boundaries',
-    'AI-powered accessibility platform for digital learning: Live Captions, Read Aloud with PDF support, and AI Image Explainer.'
+    'ACCESSIFY brings live captions, read-aloud, accessible image understanding, voice navigation, and quick communication into one learning workspace.'
   );
 
   useEffect(() => {
@@ -195,6 +196,30 @@ export function Landing() {
                 actionLabel="Open Image Explainer"
                 badge="Vision AI"
               />
+              <FeatureCard
+                icon={MessageSquareText}
+                title="QUICK COMMUNICATION"
+                description="Choose English or Hindi phrases, write a custom message, copy it, or let your device speak it aloud."
+                to="/dashboard"
+                actionLabel="Open Communication Board"
+                badge="Text + Speech"
+              />
+              <FeatureCard
+                icon={Accessibility}
+                title="VOICE NAVIGATION"
+                description="Move between workspace tools and adjust display preferences with opt-in spoken commands."
+                to="/dashboard"
+                actionLabel="Explore Voice Navigation"
+                badge="Hands-free Controls"
+              />
+              <FeatureCard
+                icon={BookOpen}
+                title="LEARNING SIMPLIFIER"
+                description="Turn dense study passages into clearer language, structured notes, and key ideas."
+                to="/simplifier"
+                actionLabel="Simplify Learning Content"
+                badge="AI + Local Fallback"
+              />
             </div>
           </div>
         </section>
@@ -213,7 +238,7 @@ export function Landing() {
                 {[
                   'Supports students with hearing, visual, and reading difficulties.',
                   'Helps audio-first learners absorb long documents comfortably.',
-                  'Keeps PDF processing private right inside your browser.',
+                  'Keeps selectable PDF text in your browser; scanned-page OCR is optional and requires approval before any page image is sent to a configured service.',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm">
                     <CheckCircle2
@@ -284,7 +309,7 @@ export function Landing() {
                   step: '01',
                   title: 'Choose Your Tool',
                   description:
-                    'Open the workspace and select Live Captions, Read Aloud, or AI Image Explainer.',
+                    'Open the workspace and choose Live Captions, Read Aloud, Image Explainer, Learning Simplifier, Quick Communication, or Voice Navigation.',
                 },
                 {
                   step: '02',
@@ -330,11 +355,19 @@ export function Landing() {
                 },
                 {
                   q: 'Are my PDF documents uploaded to a server?',
-                  a: 'No. PDF text extraction runs locally in your browser using PDF.js, keeping your documents private.',
+                  a: 'Selectable PDF text is extracted locally. For scanned pages, browser OCR is tried where supported. If it cannot read a page, you can approve sending only that rendered page image to the configured Vision AI service; the original PDF is not uploaded.',
                 },
                 {
                   q: 'Which browsers support Live Captions?',
                   a: 'Live Captions uses the Web Speech API, which works best in Chromium-based browsers such as Google Chrome and Microsoft Edge with microphone permission.',
+                },
+                {
+                  q: 'Does image understanding use a remote service?',
+                  a: 'When a Vision AI endpoint is enabled, the selected image is sent to that server-side service for analysis. If it is disabled, ACCESSIFY falls back to local image metadata and browser OCR where supported. Avoid submitting confidential images.',
+                },
+                {
+                  q: 'Can I navigate using my voice?',
+                  a: 'Yes. Activate Voice Navigation from the workspace toolbar. Microphone access starts only after you turn it on, and commands use your selected speech language.',
                 },
                 {
                   q: 'Can I customize font size and contrast?',
@@ -370,8 +403,8 @@ export function Landing() {
               Ready to Make Learning More Inclusive?
             </h2>
             <p className="text-base mb-8" style={{ color: 'var(--text-secondary)' }}>
-              Launch the ACCESSIFY workspace and experience Live Captions, Read Aloud, and AI Image
-              Explainer.
+              Launch the ACCESSIFY workspace for Live Captions, Read Aloud, Image Explainer, Voice Navigation,
+              and Quick Communication.
             </p>
             <Link to="/dashboard">
               <Button size="lg">

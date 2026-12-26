@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /captions
+Disallow: /read-aloud
+Disallow: /image-explainer
+Disallow: /simplifier
+Disallow: /settings
+
+Sitemap: https://accessify.pages.dev/sitemap.xml

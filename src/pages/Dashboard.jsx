@@ -3,6 +3,15 @@ import {
   Mic,
   Volume2,
   Image as ImageIcon,
+  BookOpenText,
+  MessageSquareText,
+  Hand,
+  BookOpen,
+  FileText,
+  ShieldCheck,
+  Siren,
+  Radio,
+  ClipboardCheck,
   Settings,
   Keyboard,
   Clock,
@@ -12,6 +21,9 @@ import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
+import { OnboardingGuide } from '../components/OnboardingGuide';
+import { VisualAlert } from '../components/VisualAlert';
+import { QuickCommunication } from '../components/QuickCommunication';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -19,12 +31,21 @@ const TOOL_MAP = {
   captions: { label: 'Live Captions', to: '/captions', icon: Mic },
   'read-aloud': { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
   'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
+  simplifier: { label: 'Learning Simplifier', to: '/simplifier', icon: BookOpenText },
+  'visual-talk': { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
+  'sign-language': { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
+  'study-companion': { label: 'Study Companion', to: '/study-companion', icon: BookOpen },
+  'smart-reader': { label: 'Smart Document Reader', to: '/smart-reader', icon: FileText },
+  'emergency-card': { label: 'Emergency Identity Card', to: '/emergency-card', icon: ShieldCheck },
+  'help-alarm': { label: 'Emergency Help Alarm', to: '/help-alarm', icon: Siren },
+  connect: { label: 'ACCESSIFY CONNECT', to: '/connect', icon: Radio },
+  'accessibility-audit': { label: 'Accessibility Audit Centre', to: '/accessibility-audit', icon: ClipboardCheck },
 };
 
 export function Dashboard() {
   useDocumentTitle(
     'Workspace Dashboard',
-    'Choose Live Captions, Read Aloud, or AI Image Explainer from your ACCESSIFY accessibility workspace.'
+    'Choose captions, reading assistance, image understanding, or educational text simplification in ACCESSIFY.'
   );
   const { recentTools, preferences, updatePreference } = useAccessibility();
 
@@ -51,12 +72,14 @@ export function Dashboard() {
           }
         />
 
+        <OnboardingGuide />
+
         {/* Main Tool Cards */}
         <section aria-labelledby="tools-heading">
           <h2 id="tools-heading" className="sr-only">
             Accessibility Tools
           </h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
             <FeatureCard
               icon={Mic}
               title="Live Captions"
@@ -91,8 +114,29 @@ export function Dashboard() {
               actionLabel="Explain Image"
               status="Supports JPG, PNG, WEBP"
             />
+            <FeatureCard
+              icon={BookOpenText}
+              title="Learning Simplifier"
+              description="Turn dense educational passages into plain-language explanations, study notes, or key ideas."
+              to="/simplifier"
+              actionLabel="Simplify Text"
+              status="AI or local quick format"
+            />
+            <FeatureCard icon={MessageSquareText} title="Visual Talk" description="Communicate with large on-screen text, speech recognition, and spoken messages." to="/visual-talk" actionLabel="Open Visual Talk" status="Speech and text communication" />
+            <FeatureCard icon={Hand} title="Sign Language Studio" description="Explore sign-language learning tracks and practice accessible communication." to="/sign-language" actionLabel="Start Learning" status="ISL and ASL learning tracks" />
+            <FeatureCard icon={BookOpen} title="Study Companion" description="Read learning material, listen to content, and keep personal study notes locally." to="/study-companion" actionLabel="Open Study Companion" status="Local study workspace" />
+            <FeatureCard icon={FileText} title="Smart Document Reader" description="Open PDF and text documents, search extracted content, navigate pages, and listen aloud." to="/smart-reader" actionLabel="Open Document Reader" status="Local document processing" />
+            <FeatureCard icon={ShieldCheck} title="Emergency Identity Card" description="Prepare an optional communication and accessibility information card for situations where explaining needs is difficult." to="/emergency-card" actionLabel="Create Card" status="Stored locally on this device" />
+            <FeatureCard icon={Siren} title="Emergency Help Alarm" description="Use a manually activated on-screen and audible alert to signal nearby people. Not an emergency service." to="/help-alarm" actionLabel="Open Help Alarm" status="Manual activation and stop controls" />
+            <FeatureCard icon={Radio} title="ACCESSIFY CONNECT" description="Use quick phrases, large text, speech recognition, and speech output for face-to-face communication." to="/connect" actionLabel="Open CONNECT" status="Speech and text communication" />
+            <FeatureCard icon={ClipboardCheck} title="Accessibility Audit Centre" description="Review browser capabilities, accessibility settings, and a practical keyboard and visual checklist." to="/accessibility-audit" actionLabel="Run Self-Check" status="Self-assessment, not certification" />
           </div>
         </section>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          <QuickCommunication />
+          <VisualAlert />
+        </div>
 
         {/* Secondary Workspace Sections */}
         <div className="grid lg:grid-cols-3 gap-6">
@@ -181,8 +225,8 @@ export function Dashboard() {
             </div>
             <ul className="space-y-2.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
               <li>Use Tab and Shift+Tab to navigate all controls with your keyboard.</li>
-              <li>PDFs uploaded to Read Aloud are processed locally in your browser.</li>
-              <li>Live Captions works best in Chromium-based browsers with microphone access.</li>
+              <li>Selectable PDF text stays in your browser; scanned-page OCR is optional and requires approval.</li>
+              <li>Voice navigation and captions request microphone access only after you start them.</li>
             </ul>
           </section>
         </div>

@@ -28,20 +28,27 @@ export function PrivacyPolicy() {
 
         <section className="surface-card rounded-2xl p-6 space-y-4 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            1. No Account or Personal Data Collection
+            1. Accounts and Personal Information
           </h2>
           <p>
-            ACCESSIFY does not require registration, login, or personal information. We do not
-            collect, sell, or share your personal data.
+            ACCESSIFY does not require registration or login. Avoid entering personal or confidential
+            information into content you submit for analysis. Hosting providers may process standard
+            request and security metadata when delivering the application.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            2. Local Document &amp; Image Processing
+            2. Documents and Image Processing
           </h2>
           <p>
-            PDF documents uploaded to Read Aloud are processed locally in your browser using PDF.js
-            and are never uploaded to external servers. Image analysis in AI Image Explainer runs
-            locally in your browser unless you explicitly configure a custom Vision AI endpoint.
+            Selectable PDF text is extracted locally in your browser using PDF.js. If scanned pages
+            have no selectable text, Read Aloud offers an optional OCR action. It first tries browser
+            OCR where supported; if that cannot read a page, only rendered images of scanned pages may
+            be sent to the configured Vision AI endpoint after you approve OCR. The original PDF file
+            is not uploaded. OCR is limited to 20 scanned pages per document. When you select Explain Image, that image is also sent to the deployment&apos;s
+            configured Vision AI endpoint if the service is enabled. The service may process images
+            using Cloudflare Workers AI. If Vision AI is unavailable, image analysis falls back to
+            basic local metadata and browser OCR only where supported. Do not submit sensitive or
+            confidential content unless you are comfortable with the configured service processing it.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
@@ -50,7 +57,8 @@ export function PrivacyPolicy() {
           <p>
             Live Captions uses your browser&apos;s built-in Web Speech API only when you click
             Start Listening and grant microphone permission. Audio is handled by your browser&apos;s
-            speech recognition provider.
+            speech recognition provider, which may process audio according to that provider&apos;s privacy
+            terms. ACCESSIFY does not record or store microphone audio.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
@@ -58,7 +66,8 @@ export function PrivacyPolicy() {
           </h2>
           <p>
             Your display and speech preferences are stored locally in your browser&apos;s{' '}
-            <code>localStorage</code> so they persist across visits.
+            <code>localStorage</code> so they persist across visits. Recent-tool history uses
+            <code>sessionStorage</code> and is limited to the current browser session.
           </p>
         </section>
       </main>

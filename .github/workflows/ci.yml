@@ -1,0 +1,70 @@
+name: ACCESSIFY CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feat/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-build:
+    name: Install and production build (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 26]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Test source integrity
+        run: npm run test:source
+      - name: Test API validation
+        run: npm run test:api
+      - name: Build production bundle
+        run: npm run build
+      - name: Smoke test production preview
+        run: npm run test:smoke
+
+  windows-compatibility:
+    name: Windows compatibility (Node 26)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install locked dependencies
+        run: npm.cmd ci
+      - name: Audit dependencies
+        run: npm.cmd audit --audit-level=high
+      - name: Test source integrity
+        run: npm.cmd run test:source
+      - name: Test API validation
+        run: npm.cmd run test:api
+      - name: Build production bundle
+        run: npm.cmd run build
+      - name: Smoke test production preview
+        run: npm.cmd run test:smoke
