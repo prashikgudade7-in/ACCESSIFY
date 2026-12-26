@@ -58,10 +58,19 @@ export function About() {
             <ImageIcon className="w-5 h-5 text-[var(--accent)] mb-3" aria-hidden="true" />
             <h3 className="font-semibold text-sm mb-1">AI Image Explainer</h3>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Runs free local browser image analysis by default, or connects to an optional
-              server-side Vision AI endpoint when configured.
+              Uses local image metadata and browser OCR when hosted Vision AI is unavailable; a configured
+              server-side Vision AI endpoint can provide richer descriptions and diagram explanations.
             </p>
           </div>
+        </section>
+
+        <section className="surface-card rounded-2xl p-6 space-y-3">
+          <h2 className="font-semibold">Communication and Navigation Support</h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            The workspace includes optional voice navigation and a Quick Communication board with
+            English and Hindi phrase presets, custom messages, copy, and browser speech output.
+            Voice recognition starts only after you activate it.
+          </p>
         </section>
 
         <div className="surface-card rounded-2xl p-6 border-l-4 border-l-[var(--warning)]">
