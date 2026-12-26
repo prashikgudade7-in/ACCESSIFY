@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, X } from 'lucide-react';
-import { Button } from './Button';
+import { CheckCircle2, X } from 'lucide-react';
 
 const STORAGE_KEY = 'accessify_onboarding_complete_v1';
 
@@ -48,8 +47,8 @@ export function OnboardingGuide() {
         </li>
       </ol>
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/captions"><Button size="sm"><span>Try Live Captions</span><ArrowRight className="w-4 h-4" aria-hidden="true" /></Button></Link>
-        <Link to="/settings"><Button size="sm" variant="outline">Accessibility settings</Button></Link>
+        <Link to="/captions" className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] focus-visible:outline-3 focus-visible:outline-offset-3">Try Live Captions</Link>
+        <Link to="/settings" className="inline-flex items-center justify-center rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm font-medium hover:bg-[var(--bg-muted)] focus-visible:outline-3 focus-visible:outline-offset-3">Accessibility settings</Link>
         <Button size="sm" variant="ghost" onClick={dismiss}><CheckCircle2 className="w-4 h-4" aria-hidden="true" /><span>Got it</span></Button>
       </div>
     </section>
