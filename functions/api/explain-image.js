@@ -42,6 +42,11 @@ function isValidImage(bytes, mimeType) {
 
 function takeRateLimit(ip) {
   const now = Date.now();
+  if (requestWindows.size > 1000) {
+    for (const [key, entry] of requestWindows) {
+      if (now - entry.startedAt >= WINDOW_MS) requestWindows.delete(key);
+    }
+  }
   const current = requestWindows.get(ip);
   if (!current || now - current.startedAt >= WINDOW_MS) {
     requestWindows.set(ip, { startedAt: now, count: 1 });
@@ -136,7 +141,7 @@ export async function onRequestPost({ request, env }) {
   if (!origin || !ALLOWED_ORIGINS.has(origin)) {
     return json({ error: 'Origin is not allowed.' }, 403, null);
   }
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {\n    return json({ error: 'Content-Type must be application/json.' }, 415, origin);\n  }\n  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!takeRateLimit(ip)) {
     return json({ error: 'Too many image requests. Please wait a minute and try again.' }, 429, origin);
   }
