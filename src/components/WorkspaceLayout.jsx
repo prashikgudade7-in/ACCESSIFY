@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, Accessibility } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { VoiceNavigation } from './VoiceNavigation';
@@ -7,7 +7,21 @@ import { VoiceNavigation } from './VoiceNavigation';
 export function WorkspaceLayout({ children, title }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const previousPathRef = useRef(location.pathname);
   const menuButtonRef = useRef(null);
+  useEffect(() => {
+    if (previousPathRef.current === location.pathname) return;
+    previousPathRef.current = location.pathname;
+    requestAnimationFrame(() => {
+      const heading = document.querySelector('#main-content h1');
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        heading.focus();
+      }
+    });
+  }, [location.pathname]);
+
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
     requestAnimationFrame(() => menuButtonRef.current?.focus());
