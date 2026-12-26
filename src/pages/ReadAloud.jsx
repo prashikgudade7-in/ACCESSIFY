@@ -51,6 +51,8 @@ export function ReadAloud() {
   const [error, setError] = useState('');
   const [dictating, setDictating] = useState(false);
   const [dictationPreview, setDictationPreview] = useState('');
+  const [pendingOcrFile, setPendingOcrFile] = useState(null);
+  const [ocrProgress, setOcrProgress] = useState(null);
   const dictationRef = useRef(null);
 
   const fileInputRef = useRef(null);
@@ -183,6 +185,8 @@ export function ReadAloud() {
     handleStop();
     setText('');
     setPdfInfo(null);
+    setPendingOcrFile(null);
+    setOcrProgress(null);
     setError('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -194,6 +198,10 @@ export function ReadAloud() {
     if (!file) return;
 
     setError('');
+    setPendingOcrFile(null);
+    setOcrProgress(null);
+    setPdfInfo(null);
+    setText('');
     setPdfLoading(true);
     stopDictation();
     handleStop();
@@ -203,6 +211,10 @@ export function ReadAloud() {
       setText(result.text);
       setPdfInfo({ name: file.name, pages: result.pageCount });
     } catch (err) {
+      if (err.code === 'SCANNED_PDF_NEEDS_OCR') {
+        setPendingOcrFile(file);
+        setText(err.selectableText || '');
+      }
       setError(err.message || 'Failed to extract text from PDF.');
     } finally {
       setPdfLoading(false);
@@ -210,6 +222,40 @@ export function ReadAloud() {
         fileInputRef.current.value = '';
       }
     }
+  };
+
+
+  const handleRemoteOcr = async () => {
+    if (!pendingOcrFile) return;
+    setError('');
+    setPdfLoading(true);
+    setOcrProgress({ current: 0, total: 1, pageNumber: null });
+    stopDictation();
+    handleStop();
+    try {
+      const result = await extractTextFromPdf(pendingOcrFile, {
+        allowRemoteOcr: true,
+        onProgress: setOcrProgress,
+      });
+      setText(result.text);
+      setPdfInfo({
+        name: pendingOcrFile.name,
+        pages: result.pageCount,
+        ocrPages: result.ocrPageCount,
+      });
+      setPendingOcrFile(null);
+      setError('');
+    } catch (err) {
+      setError(err.message || 'OCR could not process this PDF.');
+    } finally {
+      setPdfLoading(false);
+      setOcrProgress(null);
+    }
+  };
+
+  const cancelRemoteOcr = () => {
+    setPendingOcrFile(null);
+    setError('');
   };
 
   return (
@@ -253,6 +299,19 @@ export function ReadAloud() {
           </div>
         )}
 
+        {pendingOcrFile && (
+          <section className="surface-card rounded-2xl p-5 space-y-3 border border-[var(--accent)]" aria-labelledby="scanned-pdf-ocr-heading">
+            <h2 id="scanned-pdf-ocr-heading" className="font-semibold">Scanned pages detected</h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              {pendingOcrFile.name} contains pages without selectable text. You can keep the locally extracted text or explicitly send only the scanned page images to the configured Vision AI service for OCR. The PDF file itself is not uploaded. OCR is limited to 20 scanned pages per document.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={handleRemoteOcr} disabled={pdfLoading}>Run OCR on scanned pages</Button>
+              <Button variant="outline" onClick={cancelRemoteOcr} disabled={pdfLoading}>Keep local text only</Button>
+            </div>
+          </section>
+        )}
+
         {dictationPreview && (
           <p className="text-sm text-[var(--text-secondary)]" role="status" aria-live="polite">Hearing: {dictationPreview}</p>
         )}
@@ -274,7 +333,7 @@ export function ReadAloud() {
               <span className="font-medium">{pdfInfo.name}</span>
               <span style={{ color: 'var(--text-secondary)' }}>({pdfInfo.pages} pages)</span>
             </div>
-            <span className="text-xs font-medium text-[#16A34A]">Processed locally</span>
+            <span className="text-xs font-medium text-[#16A34A]">{pdfInfo.ocrPages ? `OCR via Vision AI (${pdfInfo.ocrPages} pages)` : "Processed locally"}</span>
           </div>
         )}
 
@@ -323,7 +382,7 @@ export function ReadAloud() {
               variant="ghost"
               size="lg"
               onClick={handleClear}
-              disabled={!text && !pdfInfo}
+              disabled={!text && !pdfInfo && !pendingOcrFile}
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               <span>Clear</span>
@@ -429,7 +488,7 @@ export function ReadAloud() {
           </div>
 
           {pdfLoading ? (
-            <LoadingState message="Extracting text from PDF..." />
+            <LoadingState message={ocrProgress ? `Running OCR on scanned page ${ocrProgress.pageNumber || ocrProgress.current} of ${ocrProgress.total}...` : "Extracting text from PDF..."} />
           ) : (
             <textarea
               id="read-aloud-textarea"
