@@ -133,6 +133,7 @@ export function ReadAloud() {
 
   const handlePlay = () => {
     if (!supported || !text.trim()) return;
+    if (dictating) stopDictation();
     setError('');
 
     if (playbackState === 'paused') {
@@ -178,6 +179,7 @@ export function ReadAloud() {
   };
 
   const handleClear = () => {
+    stopDictation();
     handleStop();
     setText('');
     setPdfInfo(null);
@@ -193,6 +195,7 @@ export function ReadAloud() {
 
     setError('');
     setPdfLoading(true);
+    stopDictation();
     handleStop();
 
     try {
