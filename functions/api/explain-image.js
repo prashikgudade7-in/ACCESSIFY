@@ -27,7 +27,9 @@ function json(data, status, origin) {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer',
+    'x-frame-options': 'DENY',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'microphone=(self), camera=(), geolocation=()',
     'vary': 'Origin',
   };
   if (origin && isAllowedOrigin(origin)) {
@@ -144,6 +146,10 @@ export async function onRequestOptions({ request }) {
       'access-control-allow-methods': 'POST, OPTIONS',
       'access-control-allow-headers': 'Content-Type',
       'access-control-max-age': '86400',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'microphone=(self), camera=(), geolocation=()',
       'vary': 'Origin',
     },
   });
