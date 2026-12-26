@@ -13,6 +13,7 @@ import { FeatureCard } from '../components/FeatureCard';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 import { OnboardingGuide } from '../components/OnboardingGuide';
+import { VisualAlert } from '../components/VisualAlert';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -95,7 +96,8 @@ export function Dashboard() {
           </div>
         </section>
 
-        {/* Secondary Workspace Sections */}
+        <VisualAlert />
+\n        {/* Secondary Workspace Sections */}
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Recently Used Tools */}
           <section className="surface-card rounded-2xl p-6" aria-labelledby="recent-heading">
