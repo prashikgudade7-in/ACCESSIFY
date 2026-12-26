@@ -212,6 +212,14 @@ export function Landing() {
                 actionLabel="Explore Voice Navigation"
                 badge="Hands-free Controls"
               />
+              <FeatureCard
+                icon={BookOpen}
+                title="LEARNING SIMPLIFIER"
+                description="Turn dense study passages into clearer language, structured notes, and key ideas."
+                to="/simplifier"
+                actionLabel="Simplify Learning Content"
+                badge="AI + Local Fallback"
+              />
             </div>
           </div>
         </section>
@@ -301,7 +309,7 @@ export function Landing() {
                   step: '01',
                   title: 'Choose Your Tool',
                   description:
-                    'Open the workspace and choose Live Captions, Read Aloud, Image Explainer, Quick Communication, or Voice Navigation.',
+                    'Open the workspace and choose Live Captions, Read Aloud, Image Explainer, Learning Simplifier, Quick Communication, or Voice Navigation.',
                 },
                 {
                   step: '02',
