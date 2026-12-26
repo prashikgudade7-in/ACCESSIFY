@@ -30,6 +30,8 @@ export function WorkspaceLayout({ children, title }) {
     });
   }, [location.pathname]);
 
+  const toggleCollapsed = useCallback(() => setCollapsed((prev) => !prev), []);
+
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
     requestAnimationFrame(() => menuButtonRef.current?.focus());
@@ -43,7 +45,7 @@ export function WorkspaceLayout({ children, title }) {
 
       <Sidebar
         collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((prev) => !prev)}
+        onToggleCollapse={toggleCollapsed}
         mobileOpen={mobileOpen}
         onCloseMobile={closeMobile}
       />
