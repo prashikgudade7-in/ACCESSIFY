@@ -8,6 +8,8 @@ import {
   FileText,
   AlertCircle,
   Volume2,
+  Mic,
+  MicOff,
 } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { Button } from '../components/Button';
@@ -24,6 +26,7 @@ import {
   resumeSpeaking,
   stopSpeaking,
 } from '../services/speechSynthesis';
+import { isSpeechRecognitionSupported, createSpeechRecognition } from '../services/speechRecognition';
 
 export function ReadAloud() {
   useDocumentTitle(
@@ -32,6 +35,7 @@ export function ReadAloud() {
   );
   const { preferences, recordToolUsage } = useAccessibility();
   const supported = isSpeechSynthesisSupported();
+  const dictationSupported = isSpeechRecognitionSupported();
 
   const [text, setText] = useState('');
   const [voices, setVoices] = useState([]);
@@ -45,6 +49,9 @@ export function ReadAloud() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfInfo, setPdfInfo] = useState(null);
   const [error, setError] = useState('');
+  const [dictating, setDictating] = useState(false);
+  const [dictationPreview, setDictationPreview] = useState('');
+  const dictationRef = useRef(null);
 
   const fileInputRef = useRef(null);
 
@@ -68,6 +75,58 @@ export function ReadAloud() {
       stopSpeaking();
     };
   }, [supported]);
+
+
+  useEffect(() => () => {
+    if (dictationRef.current) {
+      try { dictationRef.current.stop(); } catch { /* already stopped */ }
+    }
+  }, []);
+
+  const startDictation = () => {
+    if (!dictationSupported || dictating) return;
+    setError('');
+    try {
+      const recognition = createSpeechRecognition({
+        lang: preferences.speechLanguage || 'en-US',
+        continuous: true,
+        interimResults: true,
+        onStart: () => setDictating(true),
+        onResult: ({ finalChunk, interimChunk }) => {
+          if (finalChunk.trim()) {
+            setText((previous) => [previous.trimEnd(), finalChunk.trim()].filter(Boolean).join(' '));
+          }
+          setDictationPreview(interimChunk);
+        },
+        onError: (code) => {
+          setError(code === 'not-allowed'
+            ? 'Microphone permission was denied. Allow microphone access to dictate text.'
+            : `Dictation error: ${code}`);
+          setDictating(false);
+        },
+        onEnd: () => {
+          dictationRef.current = null;
+          setDictating(false);
+          setDictationPreview('');
+        },
+      });
+      dictationRef.current = recognition;
+      recognition.start();
+    } catch (err) {
+      dictationRef.current = null;
+      setDictating(false);
+      setError(err.message || 'Could not start dictation.');
+    }
+  };
+
+  const stopDictation = () => {
+    if (dictationRef.current) {
+      try { dictationRef.current.stop(); } catch { /* already stopped */ }
+    }
+    dictationRef.current = null;
+    setDictating(false);
+    setDictationPreview('');
+  };
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const charCount = text.length;
@@ -191,6 +250,10 @@ export function ReadAloud() {
           </div>
         )}
 
+        {dictationPreview && (
+          <p className="text-sm text-[var(--text-secondary)]" role="status" aria-live="polite">Hearing: {dictationPreview}</p>
+        )}
+
         {error && (
           <div
             role="alert"
@@ -240,6 +303,18 @@ export function ReadAloud() {
               <Square className="w-4 h-4" aria-hidden="true" />
               <span>Stop</span>
             </Button>
+
+            {dictationSupported && (
+              <Button
+                variant={dictating ? 'secondary' : 'outline'}
+                size="lg"
+                onClick={dictating ? stopDictation : startDictation}
+                aria-pressed={dictating}
+              >
+                {dictating ? <MicOff className="w-4 h-4" aria-hidden="true" /> : <Mic className="w-4 h-4" aria-hidden="true" />}
+                <span>{dictating ? 'Stop Dictation' : 'Dictate Text'}</span>
+              </Button>
+            )}
 
             <Button
               variant="ghost"
