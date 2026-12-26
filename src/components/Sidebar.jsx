@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Accessibility,
@@ -24,14 +24,24 @@ const NAV_ITEMS = [
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const location = useLocation();
+  const sidebarRef = useRef(null);
 
   useEffect(() => {
     if (!mobileOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onCloseMobile?.();
+        return;
+      }
+      if (e.key === 'Tab' && sidebarRef.current) {
+        const items = sidebarRef.current.querySelectorAll('a[href], button:not([disabled])');
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
       }
     };
+    sidebarRef.current?.querySelector('a[href], button:not([disabled])')?.focus();
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen, onCloseMobile]);
@@ -47,6 +57,10 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       )}
 
       <aside
+        ref={sidebarRef}
+        id="workspace-sidebar"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? "true" : undefined}
         aria-label="Workspace navigation"
         className={`fixed lg:sticky top-0 left-0 z-50 h-screen flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-surface)] transition-all duration-200 ${
           collapsed ? 'lg:w-20' : 'lg:w-64'
