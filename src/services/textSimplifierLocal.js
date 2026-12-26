@@ -22,7 +22,12 @@ function simplifyCommonWords(text) {
     [/\bprior to\b/gi, 'before'],
     [/\bsubsequent to\b/gi, 'after'],
   ];
-  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+  return replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, (match) => {
+    const preserveCapitalization = match[0] === match[0].toUpperCase();
+    return preserveCapitalization
+      ? replacement[0].toUpperCase() + replacement.slice(1)
+      : replacement;
+  }), text);
 }
 
 export function localSimplification(text, mode = 'simple') {
