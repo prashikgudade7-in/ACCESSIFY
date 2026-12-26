@@ -8,7 +8,7 @@ ACCESSIFY is an AI-powered accessibility web application designed to make digita
 - **Read Aloud**: Text-to-speech reader using the `SpeechSynthesis` API and local PDF text extraction via `PDF.js` (`pdfjs-dist`), with play/pause/resume/stop, voice & speed controls, progress tracking, and comfortable reading width.
 - **AI Image Explainer**: Accessible image description interface supporting JPG, JPEG, PNG, and WEBP (up to 10 MB) with drag-and-drop upload, validation, server-side Vision AI integration, copy, and read-aloud support.
 - **Learning Simplifier**: Plain-language rewrites, study notes, and key ideas from educational passages, using an optional server-side AI endpoint with a clearly labelled local formatting fallback.
-- **Quick Communication**: Ready-made English and Hindi phrases, custom messages, copy-to-clipboard, and optional browser text-to-speech for users who prefer or need text-based communication.
+- **Voice Navigation**: Opt-in English and Hindi spoken commands for route navigation and display preferences (set the selected speech language accordingly).\n- **Quick Communication**: Ready-made English and Hindi phrases, custom messages, copy-to-clipboard, and optional browser text-to-speech for users who prefer or need text-based communication.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
 ## Tech Stack
@@ -70,7 +70,7 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 - Mobile navigation supports Escape-to-close, keyboard focus cycling, and focus restoration to the menu button.
 - PDF extraction validates the PDF signature, enforces a 20 MB file limit and a 200-page limit, and processes documents in the browser.
 - Local image analysis reports image metadata. Browser OCR is used only where the experimental `TextDetector` API exists; it is not assumed to be available in every browser.
-- Scanned PDF OCR is opt-in: after a user approves it, only rendered images of pages without selectable text are sent to the configured Vision AI endpoint. The original PDF is not uploaded, and OCR is capped at 20 pages per document.
+- Scanned PDF OCR is opt-in: browser OCR is tried first where supported. If it cannot read a scanned page, only that rendered page image may be sent to the configured Vision AI endpoint after approval; the original PDF is not uploaded. OCR is capped at 20 pages per document.
 
 ## Optional Cloudflare Pages AI Features
 
