@@ -5,8 +5,9 @@ This checklist distinguishes completed automation from account-level and real-br
 ## Repository and CI
 
 - [x] Build with Node.js 22 and `npm ci`.
-- [x] Run production dependency audit (`npm audit --omit=dev --audit-level=high`).
-- [x] Run Vision API validation tests (`npm run test:api`).
+- [x] Run full dependency audit (`npm audit --audit-level=high`).
+- [x] Run Vision API and text simplification API tests (`npm run test:api`).
+- [x] Test local Learning Simplifier fallback modes (plain language formatting, study notes, key points).
 - [x] Build the Vite production bundle (`npm run build`).
 - [x] Serve the built bundle and smoke-test app assets and SPA routes (`npm run test:smoke`).
 - [ ] Complete manual assistive-technology and device testing before release.
@@ -47,6 +48,7 @@ Configured project settings:
 - Output directory: `dist`
 - Node.js: 22
 - `VITE_VISION_API_URL`: Cloudflare Pages Vision endpoint, configured for Preview and Production.
+- `VITE_TEXT_SIMPLIFIER_API_URL`: Cloudflare Pages text endpoint, configured for Preview and Production.
 - `VITE_TEXT_SIMPLIFIER_API_URL`: Cloudflare Pages text endpoint, configured for Preview and Production.
 
 The current Vercel Hobby deployment quota blocked new deployment creation during this work. Retry a Preview deployment after the account quota resets. Do not change billing or plan settings without the account owner's decision.
