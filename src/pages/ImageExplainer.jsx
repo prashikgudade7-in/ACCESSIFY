@@ -44,7 +44,7 @@ export function ImageExplainer() {
   const fileInputRef = useRef(null);
   const requestIdRef = useRef(0);
   const copyTimerRef = useRef(null);
-  const hasExternalVisionApi = Boolean(import.meta.env.VITE_VISION_API_URL?.trim());
+  const hasExternalVisionApi = Boolean(import.meta.env.VITE_VISION_API_URL?.trim()) ||\n    (typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev'));
 
   useEffect(() => {
     recordToolUsage('image-explainer');
