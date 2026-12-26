@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, X } from 'lucide-react';
+import { Button } from './Button';
 
 const STORAGE_KEY = 'accessify_onboarding_complete_v1';
 
