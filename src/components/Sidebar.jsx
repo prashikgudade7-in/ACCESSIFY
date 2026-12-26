@@ -6,6 +6,7 @@ import {
   Mic,
   Volume2,
   Image as ImageIcon,
+  BookOpenText,
   Settings,
   Info,
   ChevronLeft,
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { label: 'Live Captions', to: '/captions', icon: Mic },
   { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
   { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
+  { label: 'Learning Simplifier', to: '/simplifier', icon: BookOpenText },
   { label: 'Accessibility Settings', to: '/settings', icon: Settings },
   { label: 'About ACCESSIFY', to: '/about', icon: Info },
 ];
