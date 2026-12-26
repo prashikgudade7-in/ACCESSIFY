@@ -146,7 +146,7 @@ export function VoiceNavigation() {
             <li>“Enable high contrast”, “dark mode”, “light mode”</li>
             <li>“Increase text”, “normal text”, “reduce motion”</li>
             <li>“Stop listening” or “help”</li>
-            <li>Hindi commands: “डैशबोर्ड”, “लाइव कैप्शन”, “पढ़कर सुनाओ”, “चित्र समझाओ”, “सेटिंग्स”</li>
+            <li>Hindi commands (set Speech Language to Hindi): “डैशबोर्ड”, “लाइव कैप्शन”, “पढ़कर सुनाओ”, “चित्र समझाओ”, “सेटिंग्स”</li>
           </ul>
           <p className="mt-3 text-xs text-[var(--text-secondary)]">Microphone access is requested only after you activate voice navigation. Recognition uses your selected speech language; Hindi navigation phrases are also supported. Speech recognition availability and processing are controlled by your browser.</p>
         </div>
