@@ -7,6 +7,7 @@ ACCESSIFY is an AI-powered accessibility web application designed to make digita
 - **Live Captions**: Real-time speech-to-text transcription using the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), with language selection, pause/resume, auto-scroll, optional timestamps, copy, and `.txt` export.
 - **Read Aloud**: Text-to-speech reader using the `SpeechSynthesis` API and local PDF text extraction via `PDF.js` (`pdfjs-dist`), with play/pause/resume/stop, voice & speed controls, progress tracking, and comfortable reading width.
 - **AI Image Explainer**: Accessible image description interface supporting JPG, JPEG, PNG, and WEBP (up to 10 MB) with drag-and-drop upload, validation, server-side Vision AI integration, copy, and read-aloud support.
+- **Quick Communication**: Ready-made English and Hindi phrases, custom messages, copy-to-clipboard, and optional browser text-to-speech for users who prefer or need text-based communication.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
 ## Tech Stack
@@ -63,7 +64,7 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 
 - Workspace-wide, opt-in voice navigation supports page navigation and display commands. Microphone access begins only after the user activates it.
 - Read Aloud includes speech-to-text dictation, with an explicit stop control. Text-to-speech remains local to the browser.
-- The dashboard includes an optional visual alert and device vibration when the browser/device supports it.
+- The dashboard includes a quick communication board with English and Hindi phrases, custom text, copy, and optional speech output. It also includes a manual visual alert preview and device vibration when the browser/device supports it; the preview is not an automatic sound detector.
 - Mobile navigation supports Escape-to-close, keyboard focus cycling, and focus restoration to the menu button.
 - PDF extraction validates the PDF signature, enforces a 20 MB file limit and a 200-page limit, and processes documents in the browser.
 - Local image analysis reports image metadata. Browser OCR is used only where the experimental `TextDetector` API exists; it is not assumed to be available in every browser.
