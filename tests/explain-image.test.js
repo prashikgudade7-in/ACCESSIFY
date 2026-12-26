@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestOptions, onRequestPost } from '../functions/api/explain-image.js';
 
-const pngSignatureBase64 = 'iVBORw0KGgo=';
+const pngSignatureBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=';
 
 function makeRequest({ origin = 'https://preview-123.accessify.pages.dev', body, contentType = 'application/json', ip = '198.51.100.10' } = {}) {
   return new Request('https://accessify.pages.dev/api/explain-image', {
@@ -88,7 +88,7 @@ test('rejects non-JSON requests', async () => {
   assert.equal(response.status, 415);
 });
 
-test('rejects unsupported image MIME types and mismatched signatures', async () => {
+test('rejects unsupported image MIME types, mismatched signatures, and unsafe dimensions', async () => {
   const unsupported = await onRequestPost({
     request: makeRequest({
       body: { imageBase64: pngSignatureBase64, mimeType: 'image/gif' },
@@ -106,6 +106,19 @@ test('rejects unsupported image MIME types and mismatched signatures', async () 
     env: { AI: { run: async () => { throw new Error('must not run'); } } },
   });
   assert.equal(mismatch.status, 400);
+
+  const oversizedDimensions = await onRequestPost({
+    request: makeRequest({
+      body: {
+        imageBase64: 'iVBORw0KGgoAAAANSUhEUgAABAAAAAQAAAACAYAAABccqhm',
+        mimeType: 'image/png',
+      },
+      ip: '198.51.100.19',
+    }),
+    env: { AI: { run: async () => { throw new Error('must not run'); } } },
+  });
+  assert.equal(oversizedDimensions.status, 400);
+
 });
 
 test('returns a clear disabled response when the AI binding is absent', async () => {
