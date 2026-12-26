@@ -13,7 +13,7 @@ const ROUTES = [
 ];
 
 function normalizeCommand(value) {
-  return value.toLowerCase().trim().replace(/[.,!?]/g, '').replace(/\\s+/g, ' ');
+  return value.toLowerCase().trim().replace(/[.,!?]/g, '').replace(/\s+/g, ' ');
 }
 
 export function VoiceNavigation() {
