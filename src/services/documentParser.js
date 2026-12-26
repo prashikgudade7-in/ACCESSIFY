@@ -103,14 +103,25 @@ async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
     for (let index = 0; index < pageNumbers.length; index += 1) {
       const pageNumber = pageNumbers[index];
       const page = await pdf.getPage(pageNumber);
-      const viewport = page.getViewport({ scale: 1.45 });
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      await page.render({ canvasContext: context, viewport }).promise;
-      const detectedText = await recognizePageText(canvas, endpoint, pageNumber);
-      recognizedPages.push({ pageNumber, text: detectedText });
-      page.cleanup();
-      onProgress?.({ current: index + 1, total: pageNumbers.length, pageNumber });
+      try {
+        const baseViewport = page.getViewport({ scale: 1 });
+        const pixelLimitScale = Math.sqrt(6_000_000 / (baseViewport.width * baseViewport.height));
+        const scale = Math.min(
+          1.45,
+          2500 / baseViewport.width,
+          2500 / baseViewport.height,
+          pixelLimitScale
+        );
+        const viewport = page.getViewport({ scale: Math.max(0.1, scale) });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({ canvasContext: context, viewport }).promise;
+        const detectedText = await recognizePageText(canvas, endpoint, pageNumber);
+        recognizedPages.push({ pageNumber, text: detectedText });
+        onProgress?.({ current: index + 1, total: pageNumbers.length, pageNumber });
+      } finally {
+        page.cleanup();
+      }
     }
   } finally {
     canvas.width = 0;
