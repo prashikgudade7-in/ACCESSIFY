@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Accessibility, ShieldCheck, Mic, Volume2, Image as ImageIcon, ArrowRight } from 'lucide-react';
+import { Accessibility, ShieldCheck, Mic, Volume2, Image as ImageIcon, BookOpenText, ArrowRight } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { Button } from '../components/Button';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -62,6 +62,17 @@ export function About() {
               server-side Vision AI endpoint can provide richer descriptions and diagram explanations.
             </p>
           </div>
+        </section>
+
+        <section className="surface-card rounded-2xl p-6 space-y-3">
+          <h2 className="font-semibold flex items-center gap-2">
+            <BookOpenText className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
+            Learning Simplifier
+          </h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Converts study passages into plain-language rewrites, notes, or key points. Hosted AI
+            is optional; a clearly labelled local formatting fallback remains available.
+          </p>
         </section>
 
         <section className="surface-card rounded-2xl p-6 space-y-3">
