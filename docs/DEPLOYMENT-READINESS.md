@@ -27,13 +27,13 @@ Current project settings:
 - Build command: `npm run build`
 - Output directory: `dist`
 - Production branch: `main`
-- Pages Function: `functions/api/explain-image.js`
+- Pages Functions: `functions/api/explain-image.js`, `functions/api/simplify-text.js`
 
-Before enabling hosted Vision AI:
+Before enabling hosted Vision AI or text simplification:
 1. In Pages Settings, add the Workers AI binding named `AI` to both Preview and Production.
 2. Review the Meta Llama 3.2 Vision licence and acceptable-use terms with the account owner. The first model request requires explicit acceptance; do not automate or skip this step.
 3. Review model pricing and configure account usage alerts/limits.
-4. Add an edge-level rate limit for `/api/explain-image`. The code's in-memory limiter is only best-effort per Worker isolate and is not a global quota.
+4. Add edge-level rate limits for `/api/explain-image` and `/api/simplify-text`. The code's in-memory limiter is only best-effort per Worker isolate and is not a global quota.
 5. Redeploy Preview and verify an image fixture before enabling the Production binding.
 
 Until these steps are completed, the endpoint intentionally returns a disabled status and the frontend falls back to local image metadata/browser OCR where supported.
@@ -47,6 +47,7 @@ Configured project settings:
 - Output directory: `dist`
 - Node.js: 22
 - `VITE_VISION_API_URL`: Cloudflare Pages Vision endpoint, configured for Preview and Production.
+- `VITE_TEXT_SIMPLIFIER_API_URL`: Cloudflare Pages text endpoint, configured for Preview and Production.
 
 The current Vercel Hobby deployment quota blocked new deployment creation during this work. Retry a Preview deployment after the account quota resets. Do not change billing or plan settings without the account owner's decision.
 
