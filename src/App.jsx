@@ -13,6 +13,16 @@ const ImageExplainer = lazy(() =>
 const LearningSimplifier = lazy(() =>
   import('./pages/LearningSimplifier').then((m) => ({ default: m.LearningSimplifier }))
 );
+
+const VisualTalk = lazy(() => import('./pages/VisualTalk').then((m) => ({ default: m.VisualTalk })));
+const SignLanguageStudio = lazy(() => import('./pages/SignLanguageStudio').then((m) => ({ default: m.SignLanguageStudio })));
+const StudyCompanion = lazy(() => import('./pages/StudyCompanion').then((m) => ({ default: m.StudyCompanion })));
+const SmartDocumentReader = lazy(() => import('./pages/SmartDocumentReader').then((m) => ({ default: m.SmartDocumentReader })));
+const EmergencyIdentityCard = lazy(() => import('./pages/EmergencyIdentityCard').then((m) => ({ default: m.EmergencyIdentityCard })));
+const EmergencyHelpAlarm = lazy(() => import('./pages/EmergencyHelpAlarm').then((m) => ({ default: m.EmergencyHelpAlarm })));
+const AccessifyConnect = lazy(() => import('./pages/AccessifyConnect').then((m) => ({ default: m.AccessifyConnect })));
+const AccessibilityAudit = lazy(() => import('./pages/AccessibilityAudit').then((m) => ({ default: m.AccessibilityAudit })));
+
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
 const Documentation = lazy(() =>
@@ -42,6 +52,14 @@ export default function App() {
             <Route path="/read-aloud" element={<ReadAloud />} />
             <Route path="/image-explainer" element={<ImageExplainer />} />
             <Route path="/simplifier" element={<LearningSimplifier />} />
+            <Route path="/visual-talk" element={<VisualTalk />} />
+            <Route path="/sign-language" element={<SignLanguageStudio />} />
+            <Route path="/study-companion" element={<StudyCompanion />} />
+            <Route path="/smart-reader" element={<SmartDocumentReader />} />
+            <Route path="/emergency-card" element={<EmergencyIdentityCard />} />
+            <Route path="/help-alarm" element={<EmergencyHelpAlarm />} />
+            <Route path="/connect" element={<AccessifyConnect />} />
+            <Route path="/accessibility-audit" element={<AccessibilityAudit />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/about" element={<About />} />
             <Route path="/docs" element={<Documentation />} />
