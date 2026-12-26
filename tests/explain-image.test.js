@@ -127,6 +127,31 @@ test('rejects unsupported image MIME types, mismatched signatures, and unsafe di
 
 });
 
+test('accepts dimension-checked JPEG and WebP image headers', async () => {
+  const jpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08,
+    0x00, 0x01, 0x00, 0x01, 0x03,
+    0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00,
+  ]).toString('base64');
+  const webp = Buffer.from([
+    0x52, 0x49, 0x46, 0x46, 0x16, 0x00, 0x00, 0x00,
+    0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x58,
+    0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+  ]).toString('base64');
+
+  for (const [mimeType, imageBase64, ip] of [
+    ['image/jpeg', jpeg, '198.51.100.31'],
+    ['image/webp', webp, '198.51.100.32'],
+  ]) {
+    const response = await onRequestPost({
+      request: makeRequest({ body: { imageBase64, mimeType }, ip }),
+      env: { AI: { run: async () => ({ response: 'valid image accepted' }) } },
+    });
+    assert.equal(response.status, 200, `${mimeType} should pass header and dimension validation`);
+  }
+});
+
 test('returns a clear disabled response when the AI binding is absent', async () => {
   const response = await onRequestPost({
     request: makeRequest({ ip: '198.51.100.16' }),
