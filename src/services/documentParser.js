@@ -49,7 +49,7 @@ export async function extractTextFromPdf(file) {
       page.cleanup();
     }
 
-    const fullText = pageTexts.join('\\n\\n').trim();
+    const fullText = pageTexts.join('\n\n').trim();
     if (!fullText) {
       throw new Error(
         'No selectable text was found in this PDF. It may be a scanned image-only document; OCR support is not available in this build yet.'
