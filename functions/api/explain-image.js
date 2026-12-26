@@ -9,6 +9,19 @@ const ALLOWED_ORIGINS = new Set([
   'https://accessify-mindverse2.vercel.app',
 ]);
 
+function isAllowedOrigin(value) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.origin !== value) return false;
+    return ALLOWED_ORIGINS.has(value) ||
+      (url.hostname.endsWith('.accessify.pages.dev') &&
+        /^[a-z0-9-]+\.accessify\.pages\.dev$/i.test(url.hostname));
+  } catch {
+    return false;
+  }
+}
+
 function json(data, status, origin) {
   const headers = {
     'content-type': 'application/json; charset=utf-8',
@@ -17,7 +30,7 @@ function json(data, status, origin) {
     'referrer-policy': 'no-referrer',
     'vary': 'Origin',
   };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+  if (origin && isAllowedOrigin(origin)) {
     headers['access-control-allow-origin'] = origin;
     headers['access-control-allow-methods'] = 'POST, OPTIONS';
     headers['access-control-allow-headers'] = 'Content-Type';
@@ -121,7 +134,7 @@ function parseModelResponse(result) {
 
 export async function onRequestOptions({ request }) {
   const origin = request.headers.get('origin');
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return new Response(null, { status: 403, headers: { 'cache-control': 'no-store' } });
   }
   return new Response(null, {
@@ -138,7 +151,7 @@ export async function onRequestOptions({ request }) {
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get('origin');
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+  if (!isAllowedOrigin(origin)) {
     return json({ error: 'Origin is not allowed.' }, 403, null);
   }
   if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
