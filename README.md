@@ -67,6 +67,7 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 - Mobile navigation supports Escape-to-close, keyboard focus cycling, and focus restoration to the menu button.
 - PDF extraction validates the PDF signature, enforces a 20 MB file limit and a 200-page limit, and processes documents in the browser.
 - Local image analysis reports image metadata. Browser OCR is used only where the experimental `TextDetector` API exists; it is not assumed to be available in every browser.
+- Scanned PDF OCR is opt-in: after a user approves it, only rendered images of pages without selectable text are sent to the configured Vision AI endpoint. The original PDF is not uploaded, and OCR is capped at 20 pages per document.
 
 ## Optional Cloudflare Pages Vision AI
 
