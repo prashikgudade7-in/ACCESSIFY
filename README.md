@@ -7,6 +7,7 @@ ACCESSIFY is an AI-powered accessibility web application designed to make digita
 - **Live Captions**: Real-time speech-to-text transcription using the browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), with language selection, pause/resume, auto-scroll, optional timestamps, copy, and `.txt` export.
 - **Read Aloud**: Text-to-speech reader using the `SpeechSynthesis` API and local PDF text extraction via `PDF.js` (`pdfjs-dist`), with play/pause/resume/stop, voice & speed controls, progress tracking, and comfortable reading width.
 - **AI Image Explainer**: Accessible image description interface supporting JPG, JPEG, PNG, and WEBP (up to 10 MB) with drag-and-drop upload, validation, server-side Vision AI integration, copy, and read-aloud support.
+- **Learning Simplifier**: Plain-language rewrites, study notes, and key ideas from educational passages, using an optional server-side AI endpoint with a clearly labelled local formatting fallback.
 - **Quick Communication**: Ready-made English and Hindi phrases, custom messages, copy-to-clipboard, and optional browser text-to-speech for users who prefer or need text-based communication.
 - **Accessibility Settings**: Persistent preferences (`localStorage`) for Light/Dark theme, High-Contrast mode, font scaling (`sm`–`xl`), comfortable reading spacing, reduced motion, and default speech settings.
 
@@ -38,10 +39,11 @@ npm.cmd run build
 
 ## Environment Variables
 
-To enable AI Image Explainer, configure a server-side Vision AI endpoint:
+To enable AI Image Explainer and AI-assisted Learning Simplifier, configure server-side endpoints:
 
 ```env
 VITE_VISION_API_URL=https://your-backend.example.com/api/explain-image
+VITE_TEXT_SIMPLIFIER_API_URL=https://your-backend.example.com/api/simplify-text
 ```
 
 No API keys are stored or exposed in frontend code.
@@ -70,9 +72,9 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 - Local image analysis reports image metadata. Browser OCR is used only where the experimental `TextDetector` API exists; it is not assumed to be available in every browser.
 - Scanned PDF OCR is opt-in: after a user approves it, only rendered images of pages without selectable text are sent to the configured Vision AI endpoint. The original PDF is not uploaded, and OCR is capped at 20 pages per document.
 
-## Optional Cloudflare Pages Vision AI
+## Optional Cloudflare Pages AI Features
 
-The repository includes a Pages Function at `functions/api/explain-image.js`. It validates image signatures and payload sizes, restricts allowed browser origins, applies a per-isolate best-effort request limit, and returns structured accessible descriptions.
+The repository includes Pages Functions at `functions/api/explain-image.js` and `functions/api/simplify-text.js`. It validates image signatures and payload sizes, restricts allowed browser origins, applies a per-isolate best-effort request limit, and returns structured accessible descriptions.
 
 To activate semantic image/diagram understanding:
 
@@ -81,10 +83,10 @@ To activate semantic image/diagram understanding:
 3. Review Workers AI usage pricing and configure suitable account-level limits/monitoring before exposing the endpoint publicly.
 4. Keep the endpoint's allowed-origin list synchronized with the actual production Vercel and Pages domains.
 
-The endpoint uses `@cf/meta/llama-3.2-11b-vision-instruct`. Until the `AI` binding is configured, the endpoint returns a clear disabled status and the frontend falls back to local image metadata analysis. No Cloudflare API token or model secret is placed in browser code.
+Image understanding uses `@cf/meta/llama-3.2-11b-vision-instruct`; educational text simplification uses `@cf/meta/llama-3.1-8b-instruct`. Until the `AI` binding is configured, the endpoint returns a clear disabled status and the image tool falls back to local image metadata analysis and Learning Simplifier falls back to local quick formatting. No Cloudflare API token or model secret is placed in browser code.
 
 The in-memory rate limit is best-effort per Worker isolate, not a globally coordinated quota. Add an account-level Cloudflare rate-limiting rule before broad public launch.
 
 ## Build and Deployment Validation
 
-GitHub Actions runs a Node 22/26 matrix on Ubuntu and a Windows Node 26 job. CI performs a full dependency audit, checks JSX component imports, tests Vision API request validation, builds the production bundle, and smoke-tests production assets, metadata, and SPA routes. Cloudflare Pages preview deployments validate each branch push. Production deployment should only follow successful CI and preview checks plus recorded manual keyboard, screen-reader, microphone, PDF, and image tests.
+GitHub Actions runs a Node 22/26 matrix on Ubuntu and a Windows Node 26 job. CI performs a full dependency audit, checks JSX component imports, tests Vision and text simplification API request validation, builds the production bundle, and smoke-tests production assets, metadata, and SPA routes. Cloudflare Pages preview deployments validate each branch push. Production deployment should only follow successful CI and preview checks plus recorded manual keyboard, screen-reader, microphone, PDF, and image tests.
