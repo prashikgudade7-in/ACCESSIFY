@@ -374,7 +374,9 @@ export function Captions() {
         {/* Transcript Area */}
         <section
           aria-label="Live transcript"
+          role="log"
           aria-live="polite"
+          aria-relevant="additions"
           className="surface-card rounded-2xl p-6 min-h-[260px]"
         >
           {!hasTranscript ? (
