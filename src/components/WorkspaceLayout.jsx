@@ -9,6 +9,14 @@ export function WorkspaceLayout({ children, title }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const previousPathRef = useRef(location.pathname);
+  useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = (event) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    desktopQuery.addEventListener?.('change', closeOnDesktop);
+    return () => desktopQuery.removeEventListener?.('change', closeOnDesktop);
+  }, []);
   const menuButtonRef = useRef(null);
   useEffect(() => {
     if (previousPathRef.current === location.pathname) return;
