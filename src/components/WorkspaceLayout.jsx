@@ -40,7 +40,7 @@ export function WorkspaceLayout({ children, title }) {
         onCloseMobile={closeMobile}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0" aria-hidden={mobileOpen} inert={mobileOpen}>
         <header className="lg:hidden sticky top-0 z-30 h-16 px-4 flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
           <Link
             to="/"
