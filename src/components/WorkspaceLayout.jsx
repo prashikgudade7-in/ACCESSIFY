@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, Accessibility } from 'lucide-react';
 import { Sidebar } from './Sidebar';
+import { VoiceNavigation } from './VoiceNavigation';
 
 export function WorkspaceLayout({ children, title }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -40,6 +41,8 @@ export function WorkspaceLayout({ children, title }) {
             onClick={() => setMobileOpen(true)}
             className="p-2 rounded-lg border border-[var(--border-color)] text-[var(--text-primary)]"
             aria-label="Open workspace navigation"
+            aria-expanded={mobileOpen}
+            aria-controls="workspace-sidebar"
           >
             <Menu className="w-5 h-5" />
           </button>
