@@ -4,6 +4,14 @@ import {
   Volume2,
   Image as ImageIcon,
   BookOpenText,
+  MessageSquareText,
+  Hand,
+  BookOpen,
+  FileText,
+  ShieldCheck,
+  Siren,
+  Radio,
+  ClipboardCheck,
   Settings,
   Keyboard,
   Clock,
@@ -106,6 +114,14 @@ export function Dashboard() {
               actionLabel="Simplify Text"
               status="AI or local quick format"
             />
+            <FeatureCard icon={MessageSquareText} title="Visual Talk" description="Communicate with large on-screen text, speech recognition, and spoken messages." to="/visual-talk" actionLabel="Open Visual Talk" status="Speech and text communication" />
+            <FeatureCard icon={Hand} title="Sign Language Studio" description="Explore sign-language learning tracks and practice accessible communication." to="/sign-language" actionLabel="Start Learning" status="ISL and ASL learning tracks" />
+            <FeatureCard icon={BookOpen} title="Study Companion" description="Read learning material, listen to content, and keep personal study notes locally." to="/study-companion" actionLabel="Open Study Companion" status="Local study workspace" />
+            <FeatureCard icon={FileText} title="Smart Document Reader" description="Open PDF and text documents, search extracted content, navigate pages, and listen aloud." to="/smart-reader" actionLabel="Open Document Reader" status="Local document processing" />
+            <FeatureCard icon={ShieldCheck} title="Emergency Identity Card" description="Prepare an optional communication and accessibility information card for situations where explaining needs is difficult." to="/emergency-card" actionLabel="Create Card" status="Stored locally on this device" />
+            <FeatureCard icon={Siren} title="Emergency Help Alarm" description="Use a manually activated on-screen and audible alert to signal nearby people. Not an emergency service." to="/help-alarm" actionLabel="Open Help Alarm" status="Manual activation and stop controls" />
+            <FeatureCard icon={Radio} title="ACCESSIFY CONNECT" description="Use quick phrases, large text, speech recognition, and speech output for face-to-face communication." to="/connect" actionLabel="Open CONNECT" status="Speech and text communication" />
+            <FeatureCard icon={ClipboardCheck} title="Accessibility Audit Centre" description="Review browser capabilities, accessibility settings, and a practical keyboard and visual checklist." to="/accessibility-audit" actionLabel="Run Self-Check" status="Self-assessment, not certification" />
           </div>
         </section>
 
