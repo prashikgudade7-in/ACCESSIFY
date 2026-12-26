@@ -87,4 +87,4 @@ The in-memory rate limit is best-effort per Worker isolate, not a globally coord
 
 ## Build and Deployment Validation
 
-GitHub Actions runs `npm ci` and `npm run build` on pushes and pull requests. Cloudflare Pages preview deployments are used to validate the branch before production. Production deployment should only follow a successful preview build and manual feature checks in current Chrome and Edge browsers.
+GitHub Actions runs a Node 22/26 matrix on Ubuntu and a Windows Node 26 job. CI performs a full dependency audit, checks JSX component imports, tests Vision API request validation, builds the production bundle, and smoke-tests production assets, metadata, and SPA routes. Cloudflare Pages preview deployments validate each branch push. Production deployment should only follow successful CI and preview checks plus recorded manual keyboard, screen-reader, microphone, PDF, and image tests.
