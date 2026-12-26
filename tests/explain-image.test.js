@@ -49,6 +49,7 @@ test('accepts an allowed Pages preview origin and returns bounded structured out
   });
 
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(response.headers.get('x-frame-options'), 'DENY');
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://preview-123.accessify.pages.dev');
