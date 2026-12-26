@@ -330,7 +330,7 @@ export function Landing() {
                 },
                 {
                   q: 'Are my PDF documents uploaded to a server?',
-                  a: 'No. PDF text extraction runs locally in your browser using PDF.js, keeping your documents private.',
+                  a: 'Selectable PDF text is extracted locally. If pages are scanned, you can explicitly approve OCR that sends only rendered images of those pages to the configured Vision AI service; the original PDF is not uploaded.',
                 },
                 {
                   q: 'Which browsers support Live Captions?',
