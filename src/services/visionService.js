@@ -175,7 +175,10 @@ export async function explainImage(file) {
     throw new Error('The selected file is not a valid JPG, PNG, or WEBP image.');
   }
 
-  const endpoint = import.meta.env.VITE_VISION_API_URL?.trim();
+  const endpoint = import.meta.env.VITE_VISION_API_URL?.trim() ||
+    (typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev')
+      ? '/api/explain-image'
+      : '');
 
   if (endpoint) {
     let parsedEndpoint;
@@ -213,6 +216,14 @@ export async function explainImage(file) {
     }
 
     const contentType = response.headers.get('content-type') || '';
+    if (response.status === 503) {
+      let unavailable;
+      try { unavailable = await response.json(); } catch { unavailable = null; }
+      if (unavailable?.code === 'AI_BINDING_NOT_CONFIGURED') {
+        return analyzeImageLocally(file);
+      }
+      throw new Error(unavailable?.error || 'Vision AI is not configured.');
+    }
     if (!response.ok) {
       throw new Error(`Vision AI request failed with status ${response.status}.`);
     }
