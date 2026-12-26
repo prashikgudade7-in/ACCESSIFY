@@ -53,6 +53,15 @@ test('accepts an allowed Pages preview origin and returns bounded structured out
   assert.deepEqual(data.mainObjects, ['diagram']);
 });
 
+test('allows the configured Vercel main deployment origin', async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ origin: 'https://accessify-git-main-mindverse2.vercel.app', ip: '198.51.100.17' }),
+    env: { AI: { run: async () => ({ response: 'ok' }) } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), 'https://accessify-git-main-mindverse2.vercel.app');
+});
+
 test('rejects origins outside the ACCESSIFY deployment domains', async () => {
   const response = await onRequestPost({
     request: makeRequest({ origin: 'https://unrelated.example', ip: '198.51.100.12' }),
