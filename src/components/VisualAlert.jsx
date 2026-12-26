@@ -23,10 +23,10 @@ export function VisualAlert() {
     <section className="surface-card rounded-2xl p-6 space-y-4" aria-labelledby="visual-alert-heading">
       <div className="flex items-center gap-2">
         <BellRing className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
-        <h2 id="visual-alert-heading" className="font-semibold">Visual &amp; Vibration Alert</h2>
+        <h2 id="visual-alert-heading" className="font-semibold">Visual Alert Preview</h2>
       </div>
       <p className="text-sm text-[var(--text-secondary)]">
-        A screen-based notification with optional device vibration. This gives a non-audio cue when a sound-based alert would be missed.
+        Preview a screen-based notification with optional device vibration. This is a manual preview, not an automatic sound detector or emergency alert.
       </p>
       {active && (
         <div className="rounded-xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-5 text-center" role="alert" aria-live="assertive">
