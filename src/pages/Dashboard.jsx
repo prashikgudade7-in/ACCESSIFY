@@ -14,6 +14,7 @@ import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
 import { OnboardingGuide } from '../components/OnboardingGuide';
 import { VisualAlert } from '../components/VisualAlert';
+import { QuickCommunication } from '../components/QuickCommunication';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -96,7 +97,10 @@ export function Dashboard() {
           </div>
         </section>
 
-        <VisualAlert />
+        <div className="grid lg:grid-cols-2 gap-6">
+          <QuickCommunication />
+          <VisualAlert />
+        </div>
 
         {/* Secondary Workspace Sections */}
         <div className="grid lg:grid-cols-3 gap-6">
