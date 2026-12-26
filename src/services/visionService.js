@@ -201,8 +201,8 @@ export async function explainImage(file) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           imageBase64,
-          mimeType: file.type || (file.name.toLowerCase().endsWith('.png') ? 'image/png' :
-            file.name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'),
+          mimeType: file.type === 'image/jpg' ? 'image/jpeg' : (file.type || (file.name.toLowerCase().endsWith('.png') ? 'image/png' :
+            file.name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg')),
         }),
         signal: controller.signal,
       });
