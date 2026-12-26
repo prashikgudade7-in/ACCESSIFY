@@ -29,6 +29,9 @@ test('production preview serves the app shell, built assets, and SPA routes', as
   const html = await response.text();
   assert.match(html, /<div id="root"><\/div>/);
   assert.match(html, /<title>ACCESSIFY/i);
+  assert.match(html, /rel="canonical"/);
+  assert.match(html, /application\/ld\+json/);
+  assert.match(html, /rel="manifest"/);
 
   const scriptPath = html.match(/<script[^>]+src="([^"]+)"/)?.[1];
   assert.ok(scriptPath, 'production HTML should reference a built JavaScript entry');
@@ -41,6 +44,12 @@ test('production preview serves the app shell, built assets, and SPA routes', as
   if (stylesheetPath) {
     const stylesheetResponse = await fetch(new URL(stylesheetPath, origin));
     assert.equal(stylesheetResponse.status, 200);
+  }
+
+
+  for (const asset of ['/robots.txt', '/sitemap.xml', '/site.webmanifest', '/favicon.svg']) {
+    const assetResponse = await fetch(new URL(asset, origin));
+    assert.equal(assetResponse.status, 200, `${asset} should be served by the production build`);
   }
 
   for (const route of ['/dashboard', '/captions', '/read-aloud', '/image-explainer', '/settings', '/about', '/docs', '/privacy', '/cookies', '/this-route-does-not-exist']) {
