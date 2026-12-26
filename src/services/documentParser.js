@@ -212,7 +212,7 @@ export async function extractTextFromPdf(file, options = {}) {
 
     if (pagesNeedingOcr.length > 0 && !allowRemoteOcr) {
       const error = new Error(
-        `This PDF contains ${pagesNeedingOcr.length} page(s) without selectable text. You can keep the local text extraction, or explicitly approve sending only those scanned pages to Vision AI for OCR.`
+        `This PDF contains ${pagesNeedingOcr.length} page(s) without selectable text. You can keep the local text extraction or approve OCR. Browser OCR is tried first where supported; if it cannot read a page, only that scanned page image may be sent to Vision AI.`
       );
       error.code = 'SCANNED_PDF_NEEDS_OCR';
       error.selectableText = pageTexts.join('\n\n').trim();
@@ -244,7 +244,6 @@ export async function extractTextFromPdf(file, options = {}) {
       pageCount: pdf.numPages,
       usedRemoteOcr,
       ocrPageCount: pagesNeedingOcr.length,
-      usedRemoteOcr,
       remoteOcrPageCount,
     };
   } catch (error) {
