@@ -44,18 +44,74 @@ function json(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+function hasSafeDimensions(width, height) {
+  return Number.isInteger(width) && Number.isInteger(height) &&
+    width > 0 && height > 0 && width * height <= 40_000_000;
+}
+
 function isValidImage(bytes, mimeType) {
-  const jpeg = mimeType === 'image/jpeg' &&
-    bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const png = mimeType === 'image/png' &&
-    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e &&
-    bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a &&
-    bytes[6] === 0x1a && bytes[7] === 0x0a;
-  const webp = mimeType === 'image/webp' &&
-    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 &&
-    bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 &&
-    bytes[10] === 0x42 && bytes[11] === 0x50;
-  return jpeg || png || webp;
+  if (mimeType === 'image/png') {
+    const signatureMatches = bytes.length >= 24 &&
+      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e &&
+      bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a &&
+      bytes[6] === 0x1a && bytes[7] === 0x0a &&
+      bytes[12] === 0x49 && bytes[13] === 0x48 &&
+      bytes[14] === 0x44 && bytes[15] === 0x52;
+    if (!signatureMatches) return false;
+    const width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+    const height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+    return hasSafeDimensions(width, height);
+  }
+
+  if (mimeType === 'image/jpeg') {
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return false;
+    const startOfFrame = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+    let offset = 2;
+    while (offset + 3 < bytes.length) {
+      if (bytes[offset] !== 0xff) { offset += 1; continue; }
+      while (bytes[offset] === 0xff) offset += 1;
+      const marker = bytes[offset++];
+      if (marker === 0xd9 || marker === 0xda) return false;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (offset + 2 > bytes.length) return false;
+      const segmentLength = (bytes[offset] << 8) | bytes[offset + 1];
+      if (segmentLength < 2 || offset + segmentLength > bytes.length) return false;
+      if (startOfFrame.has(marker)) {
+        if (segmentLength < 7) return false;
+        const height = (bytes[offset + 3] << 8) | bytes[offset + 4];
+        const width = (bytes[offset + 5] << 8) | bytes[offset + 6];
+        return hasSafeDimensions(width, height);
+      }
+      offset += segmentLength;
+    }
+    return false;
+  }
+
+  if (mimeType === 'image/webp') {
+    if (bytes.length < 25 ||
+      bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46 ||
+      bytes[8] !== 0x57 || bytes[9] !== 0x45 || bytes[10] !== 0x42 || bytes[11] !== 0x50) {
+      return false;
+    }
+    const chunk = String.fromCharCode(...bytes.slice(12, 16));
+    if (chunk === 'VP8X' && bytes.length >= 30) {
+      const width = 1 + bytes[24] + (bytes[25] << 8) + (bytes[26] << 16);
+      const height = 1 + bytes[27] + (bytes[28] << 8) + (bytes[29] << 16);
+      return hasSafeDimensions(width, height);
+    }
+    if (chunk === 'VP8 ' && bytes.length >= 30 &&
+      bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      const width = (bytes[26] | (bytes[27] << 8)) & 0x3fff;
+      const height = (bytes[28] | (bytes[29] << 8)) & 0x3fff;
+      return hasSafeDimensions(width, height);
+    }
+    if (chunk === 'VP8L' && bytes.length >= 25 && bytes[20] === 0x2f) {
+      const width = 1 + bytes[21] + ((bytes[22] & 0x3f) << 8);
+      const height = 1 + (bytes[22] >> 6) + (bytes[23] << 2) + ((bytes[24] & 0x0f) << 10);
+      return hasSafeDimensions(width, height);
+    }
+  }
+  return false;
 }
 
 function takeRateLimit(ip) {
@@ -163,7 +219,8 @@ export async function onRequestPost({ request, env }) {
   if (!isAllowedOrigin(origin)) {
     return json({ error: 'Origin is not allowed.' }, 403, null);
   }
-  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!/^application\/json(?:\s*;|$)/.test(contentType)) {
     return json({ error: 'Content-Type must be application/json.' }, 415, origin);
   }
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
