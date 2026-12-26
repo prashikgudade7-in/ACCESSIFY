@@ -22,6 +22,29 @@ function getVisionEndpoint() {
       : '');
 }
 
+async function detectTextOnCanvas(canvas) {
+  if (typeof window === 'undefined' ||
+      typeof window.TextDetector !== 'function' ||
+      typeof createImageBitmap !== 'function') {
+    return '';
+  }
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(canvas);
+    const detector = new window.TextDetector();
+    const blocks = await detector.detect(bitmap);
+    return blocks
+      .map((block) => typeof block.rawValue === 'string' ? block.rawValue.trim() : '')
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 12000);
+  } catch {
+    return '';
+  } finally {
+    bitmap?.close();
+  }
+}
+
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -87,8 +110,10 @@ async function recognizePageText(canvas, endpoint, pageNumber) {
 
 async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
   const endpoint = getVisionEndpoint();
-  if (!endpoint) {
-    throw new Error('Scanned PDF OCR requires a configured Vision AI endpoint. Your PDF has not been uploaded.');
+  const localOcrAvailable = typeof window !== 'undefined' &&
+    typeof window.TextDetector === 'function' && typeof createImageBitmap === 'function';
+  if (!endpoint && !localOcrAvailable) {
+    throw new Error('Scanned PDF OCR requires browser TextDetector support or a configured Vision AI endpoint. Your PDF has not been uploaded.');
   }
   if (pageNumbers.length > MAX_OCR_PAGES) {
     throw new Error(`This PDF has ${pageNumbers.length} scanned pages. OCR is limited to ${MAX_OCR_PAGES} pages per document.`);
@@ -99,6 +124,7 @@ async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
   if (!context) throw new Error('Canvas rendering is unavailable in this browser.');
 
   const recognizedPages = [];
+  let usedRemoteOcr = false;
   try {
     for (let index = 0; index < pageNumbers.length; index += 1) {
       const pageNumber = pageNumbers[index];
@@ -116,8 +142,17 @@ async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         await page.render({ canvasContext: context, viewport }).promise;
-        const detectedText = await recognizePageText(canvas, endpoint, pageNumber);
-        recognizedPages.push({ pageNumber, text: detectedText });
+        let detectedText = await detectTextOnCanvas(canvas);
+        let method = 'browser';
+        if (!detectedText) {
+          if (!endpoint) {
+            throw new Error(`Browser OCR could not read scanned PDF page ${pageNumber}, and Vision AI is not configured.`);
+          }
+          detectedText = await recognizePageText(canvas, endpoint, pageNumber);
+          method = 'vision-ai';
+          usedRemoteOcr = true;
+        }
+        recognizedPages.push({ pageNumber, text: detectedText, method });
         onProgress?.({ current: index + 1, total: pageNumbers.length, pageNumber });
       } finally {
         page.cleanup();
@@ -128,7 +163,7 @@ async function runScannedPdfOcr(pdf, pageNumbers, onProgress) {
     canvas.height = 0;
   }
 
-  return recognizedPages;
+  return { pages: recognizedPages, usedRemoteOcr };
 }
 
 /**
@@ -187,13 +222,13 @@ export async function extractTextFromPdf(file, options = {}) {
 
     let usedRemoteOcr = false;
     if (pagesNeedingOcr.length > 0 && allowRemoteOcr) {
-      const recognizedPages = await runScannedPdfOcr(pdf, pagesNeedingOcr, onProgress);
-      for (const result of recognizedPages) {
+      const ocrResult = await runScannedPdfOcr(pdf, pagesNeedingOcr, onProgress);
+      for (const result of ocrResult.pages) {
         pageTexts[result.pageNumber - 1] = result.text
           ? `[OCR — page ${result.pageNumber}]\n${result.text}`
           : `[No readable text detected on page ${result.pageNumber}]`;
       }
-      usedRemoteOcr = true;
+      usedRemoteOcr = ocrResult.usedRemoteOcr;
     }
 
     const fullText = pageTexts
@@ -207,6 +242,8 @@ export async function extractTextFromPdf(file, options = {}) {
       pageCount: pdf.numPages,
       usedRemoteOcr,
       ocrPageCount: pagesNeedingOcr.length,
+      usedRemoteOcr,
+      remoteOcrPageCount: pagesNeedingOcr.length ? (usedRemoteOcr ? 1 : 0) : 0,
     };
   } catch (error) {
     if (error?.name === 'PasswordException') {
