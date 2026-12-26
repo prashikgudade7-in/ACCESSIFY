@@ -65,9 +65,9 @@ export function Captions() {
 
   useEffect(() => {
     if (autoScroll && transcriptEndRef.current) {
-      transcriptEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      transcriptEndRef.current.scrollIntoView({ behavior: preferences.reducedMotion ? 'auto' : 'smooth', block: 'end' });
     }
-  }, [finalTranscript, interimTranscript, autoScroll]);
+  }, [finalTranscript, interimTranscript, autoScroll, preferences.reducedMotion]);
 
   useEffect(() => {
     return () => {
@@ -123,6 +123,7 @@ export function Captions() {
           }
         },
         onEnd: () => {
+          recognitionRef.current = null;
           setInterimTranscript('');
           if (!manualStopRef.current) {
             setStatus('idle');
@@ -387,9 +388,9 @@ export function Captions() {
             />
           ) : (
             <div className="space-y-2 text-lg leading-relaxed whitespace-pre-line">
-              {finalTranscript && (
-                <p style={{ color: 'var(--text-primary)' }}>{finalTranscript}</p>
-              )}
+              {finalTranscript && finalTranscript.split('\n').map((segment, index) => (
+                <p key={index} style={{ color: 'var(--text-primary)' }}>{segment}</p>
+              ))}
               {interimTranscript && (
                 <p className="italic" style={{ color: 'var(--text-secondary)' }}>
                   {interimTranscript}
