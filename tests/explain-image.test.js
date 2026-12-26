@@ -117,6 +117,52 @@ test('returns a clear disabled response when the AI binding is absent', async ()
   assert.equal((await response.json()).code, 'AI_BINDING_NOT_CONFIGURED');
 });
 
+test('rejects malformed JSON before invoking the model', async () => {
+  const response = await onRequestPost({
+    request: new Request('https://accessify.pages.dev/api/explain-image', {
+      method: 'POST',
+      headers: {
+        origin: 'https://preview-123.accessify.pages.dev',
+        'content-type': 'application/json',
+        'cf-connecting-ip': '198.51.100.21',
+      },
+      body: '{',
+    }),
+    env: { AI: { run: async () => { throw new Error('must not run'); } } },
+  });
+  assert.equal(response.status, 400);
+});
+
+test('rejects oversized requests using the declared content length', async () => {
+  const response = await onRequestPost({
+    request: new Request('https://accessify.pages.dev/api/explain-image', {
+      method: 'POST',
+      headers: {
+        origin: 'https://preview-123.accessify.pages.dev',
+        'content-type': 'application/json',
+        'content-length': '15000000',
+        'cf-connecting-ip': '198.51.100.22',
+      },
+      body: '{}',
+    }),
+    env: { AI: { run: async () => { throw new Error('must not run'); } } },
+  });
+  assert.equal(response.status, 413);
+});
+
+test('enforces the per-isolate request limit for a single client key', async () => {
+  const ip = '198.51.100.23';
+  const responses = [];
+  for (let index = 0; index < 9; index += 1) {
+    responses.push(await onRequestPost({
+      request: makeRequest({ ip }),
+      env: {},
+    }));
+  }
+  assert.equal(responses.slice(0, 8).every((response) => response.status === 503), true);
+  assert.equal(responses[8].status, 429);
+});
+
 test('answers preflight only for allowed origins', async () => {
   const allowed = await onRequestOptions({
     request: new Request('https://accessify.pages.dev/api/explain-image', {
