@@ -15,9 +15,11 @@ function isAllowedOrigin(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.origin !== value) return false;
-    return ALLOWED_ORIGINS.has(value) ||
-      (url.hostname.endsWith('.accessify.pages.dev') &&
-        /^[a-z0-9-]+\.accessify\.pages\.dev$/i.test(url.hostname));
+    const isPagesPreview = url.hostname.endsWith('.accessify.pages.dev') &&
+      /^[a-z0-9-]+\.accessify\.pages\.dev$/i.test(url.hostname);
+    const isVercelProjectDeployment =
+      /^accessify(?:-[a-z0-9-]+)?-mindverse2\.vercel\.app$/i.test(url.hostname);
+    return ALLOWED_ORIGINS.has(value) || isPagesPreview || isVercelProjectDeployment;
   } catch {
     return false;
   }
