@@ -16,7 +16,7 @@ const MODES = [
 
 export function LearningSimplifier() {
   useDocumentTitle('Learning Simplifier', 'Turn dense study passages into plain-language explanations, notes, and key ideas.');
-  const { preferences } = useAccessibility();
+  const { preferences, recordToolUsage } = useAccessibility();
   const [sourceText, setSourceText] = useState('');
   const [mode, setMode] = useState('simple');
   const [result, setResult] = useState(null);
@@ -25,6 +25,10 @@ export function LearningSimplifier() {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const speechSupported = isSpeechSynthesisSupported();
+
+  useEffect(() => {
+    recordToolUsage('simplifier');
+  }, [recordToolUsage]);
 
   useEffect(() => () => stopSpeaking(), []);
 
