@@ -291,7 +291,10 @@ export function Captions() {
               <select
                 id="caption-language"
                 value={language}
-                onChange={(e) => {\n                  setLanguage(e.target.value);\n                  updatePreference('speechLanguage', e.target.value);\n                }}
+                onChange={(e) => {
+                  setLanguage(e.target.value);
+                  updatePreference('speechLanguage', e.target.value);
+                }}
                 disabled={status === 'listening'}
                 className="px-3 py-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm"
               >
