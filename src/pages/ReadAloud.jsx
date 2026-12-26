@@ -242,6 +242,8 @@ export function ReadAloud() {
         name: pendingOcrFile.name,
         pages: result.pageCount,
         ocrPages: result.ocrPageCount,
+        usedRemoteOcr: result.usedRemoteOcr,
+        remoteOcrPages: result.remoteOcrPageCount,
       });
       setPendingOcrFile(null);
       setError('');
@@ -303,7 +305,7 @@ export function ReadAloud() {
           <section className="surface-card rounded-2xl p-5 space-y-3 border border-[var(--accent)]" aria-labelledby="scanned-pdf-ocr-heading">
             <h2 id="scanned-pdf-ocr-heading" className="font-semibold">Scanned pages detected</h2>
             <p className="text-sm text-[var(--text-secondary)]">
-              {pendingOcrFile.name} contains pages without selectable text. You can keep the locally extracted text or explicitly send only the scanned page images to the configured Vision AI service for OCR. The PDF file itself is not uploaded. OCR is limited to 20 scanned pages per document.
+              {pendingOcrFile.name} contains pages without selectable text. You can keep the locally extracted text or run OCR. ACCESSIFY first tries browser OCR where supported; if it cannot read a scanned page, only that page image may be sent to the configured Vision AI service after this approval. The original PDF file is not uploaded. OCR is limited to 20 scanned pages per document.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={handleRemoteOcr} disabled={pdfLoading}>Run OCR on scanned pages</Button>
@@ -333,7 +335,7 @@ export function ReadAloud() {
               <span className="font-medium">{pdfInfo.name}</span>
               <span style={{ color: 'var(--text-secondary)' }}>({pdfInfo.pages} pages)</span>
             </div>
-            <span className="text-xs font-medium text-[#16A34A]">{pdfInfo.ocrPages ? `OCR via Vision AI (${pdfInfo.ocrPages} pages)` : "Processed locally"}</span>
+            <span className="text-xs font-medium text-[#16A34A]">{pdfInfo.ocrPages ? (pdfInfo.usedRemoteOcr ? `OCR complete (${pdfInfo.remoteOcrPages} page(s) sent to Vision AI)` : 'OCR completed in browser') : 'Processed locally'}</span>
           </div>
         )}
 
