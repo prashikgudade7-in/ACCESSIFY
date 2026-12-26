@@ -141,7 +141,10 @@ export async function onRequestPost({ request, env }) {
   if (!origin || !ALLOWED_ORIGINS.has(origin)) {
     return json({ error: 'Origin is not allowed.' }, 403, null);
   }
-  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {\n    return json({ error: 'Content-Type must be application/json.' }, 415, origin);\n  }\n  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
+    return json({ error: 'Content-Type must be application/json.' }, 415, origin);
+  }
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!takeRateLimit(ip)) {
     return json({ error: 'Too many image requests. Please wait a minute and try again.' }, 429, origin);
   }
