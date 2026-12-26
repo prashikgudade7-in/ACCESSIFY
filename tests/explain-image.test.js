@@ -62,6 +62,16 @@ test('allows the configured Vercel main deployment origin', async () => {
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://accessify-git-main-mindverse2.vercel.app');
 });
 
+test('allows ACCESSIFY Vercel preview deployment hostnames', async () => {
+  const origin = 'https://accessify-git-feat-reliability-and-upload-hardening-mindverse2.vercel.app';
+  const response = await onRequestPost({
+    request: makeRequest({ origin, ip: '198.51.100.18' }),
+    env: { AI: { run: async () => ({ response: 'ok' }) } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), origin);
+});
+
 test('rejects origins outside the ACCESSIFY deployment domains', async () => {
   const response = await onRequestPost({
     request: makeRequest({ origin: 'https://unrelated.example', ip: '198.51.100.12' }),
