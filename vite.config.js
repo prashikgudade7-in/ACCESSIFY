@@ -10,5 +10,25 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    // Keep shared runtime code cached separately and defer PDF.js to the reader route.
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('/pdfjs-dist/')) return 'pdf-engine'
+          if (
+            id.includes('/react-router/') ||
+            id.includes('/react-router-dom/') ||
+            id.includes('/@remix-run/router/')
+          ) return 'router-vendor'
+          if (
+            id.includes('/react/') ||
+            id.includes('/react-dom/') ||
+            id.includes('/scheduler/')
+          ) return 'react-vendor'
+          return undefined
+        },
+      },
+    },
   },
 })
