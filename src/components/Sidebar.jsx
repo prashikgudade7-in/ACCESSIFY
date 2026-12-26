@@ -40,6 +40,8 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onCloseMobile?.();
@@ -55,7 +57,10 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     };
     sidebarRef.current?.querySelector('a[href], button:not([disabled])')?.focus();
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [mobileOpen, onCloseMobile]);
 
   return (
