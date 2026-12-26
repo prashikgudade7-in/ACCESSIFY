@@ -40,13 +40,15 @@ export function PrivacyPolicy() {
             2. Documents and Image Processing
           </h2>
           <p>
-            PDF text extraction in Read Aloud runs locally in your browser using PDF.js. The PDF file
-            is not uploaded by this feature. When you select Explain Image, the image is sent to the
-            Vision AI endpoint configured for the deployment (the ACCESSIFY Cloudflare Pages endpoint
-            on Pages deployments) if that service is enabled. The service may process the image using
-            Cloudflare Workers AI. If Vision AI is unavailable, the app falls back to basic local image
-            metadata analysis and browser OCR only where supported. Do not submit sensitive or
-            confidential images unless you are comfortable with the configured service processing them.
+            Selectable PDF text is extracted locally in your browser using PDF.js. If scanned pages
+            have no selectable text, Read Aloud offers an optional OCR action. Only after you choose
+            Run OCR on scanned pages are rendered images of those pages sent to the configured Vision
+            AI endpoint; the original PDF file is not uploaded. OCR is limited to 20 scanned pages per
+            document. When you select Explain Image, that image is also sent to the deployment&apos;s
+            configured Vision AI endpoint if the service is enabled. The service may process images
+            using Cloudflare Workers AI. If Vision AI is unavailable, image analysis falls back to
+            basic local metadata and browser OCR only where supported. Do not submit sensitive or
+            confidential content unless you are comfortable with the configured service processing it.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
