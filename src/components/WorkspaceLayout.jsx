@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, Accessibility } from 'lucide-react';
 import { Sidebar } from './Sidebar';
@@ -7,6 +7,11 @@ import { VoiceNavigation } from './VoiceNavigation';
 export function WorkspaceLayout({ children, title }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
 
   return (
     <div className="min-h-screen flex bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -18,7 +23,7 @@ export function WorkspaceLayout({ children, title }) {
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
         mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
+        onCloseMobile={closeMobile}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -37,6 +42,7 @@ export function WorkspaceLayout({ children, title }) {
             <span>{title || 'ACCESSIFY'}</span>
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen(true)}
             className="p-2 rounded-lg border border-[var(--border-color)] text-[var(--text-primary)]"
@@ -49,6 +55,9 @@ export function WorkspaceLayout({ children, title }) {
         </header>
 
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <div className="mb-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-3 sm:p-4">
+            <VoiceNavigation />
+          </div>
           {children}
         </main>
       </div>
