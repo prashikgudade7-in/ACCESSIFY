@@ -43,7 +43,7 @@ test('production preview serves the app shell, built assets, and SPA routes', as
     assert.equal(stylesheetResponse.status, 200);
   }
 
-  for (const route of ['/dashboard', '/captions', '/read-aloud', '/image-explainer', '/settings', '/about', '/documentation', '/privacy', '/cookies', '/this-route-does-not-exist']) {
+  for (const route of ['/dashboard', '/captions', '/read-aloud', '/image-explainer', '/settings', '/about', '/docs', '/privacy', '/cookies', '/this-route-does-not-exist']) {
     const routeResponse = await fetch(new URL(route, origin));
     assert.equal(routeResponse.status, 200, `SPA route ${route} should serve the app shell`);
     assert.match(await routeResponse.text(), /<div id="root"><\/div>/);
