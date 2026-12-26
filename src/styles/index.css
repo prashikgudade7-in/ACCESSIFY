@@ -200,3 +200,29 @@ button:not([aria-hidden="true"]), a, input, select {
     --text-secondary: #E2E8F0;
   }
 }
+
+
+/* Keep below-the-fold dashboard cards cheap to render and paint on long pages. */
+@media (min-width: 641px) {
+  .dashboard-tool-grid > * {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
+  }
+}
+
+/* Prevent narrow mobile viewports from causing horizontal page overflow. */
+@media (max-width: 640px) {
+  #main-content {
+    padding-inline: max(0.875rem, env(safe-area-inset-left));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  #main-content .surface-card {
+    min-width: 0;
+  }
+  #main-content img,
+  #main-content video,
+  #main-content canvas {
+    max-width: 100%;
+    height: auto;
+  }
+}
