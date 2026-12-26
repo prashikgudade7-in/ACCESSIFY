@@ -5,11 +5,11 @@ import { Button } from './Button';
 import { useAccessibility } from '../hooks/useAccessibility';
 
 const ROUTES = [
-  { phrases: ['dashboard', 'home', 'workspace'], path: '/dashboard', label: 'Dashboard' },
-  { phrases: ['captions', 'live captions', 'start captions'], path: '/captions', label: 'Live Captions' },
-  { phrases: ['read aloud', 'reader', 'text to speech'], path: '/read-aloud', label: 'Read Aloud' },
-  { phrases: ['image explainer', 'explain image', 'image description'], path: '/image-explainer', label: 'Image Explainer' },
-  { phrases: ['settings', 'accessibility settings'], path: '/settings', label: 'Settings' },
+  { phrases: ['dashboard', 'home', 'workspace', 'डैशबोर्ड', 'होम', 'कार्यस्थान'], path: '/dashboard', label: 'Dashboard' },
+  { phrases: ['captions', 'live captions', 'start captions', 'लाइव कैप्शन', 'कैप्शन'], path: '/captions', label: 'Live Captions' },
+  { phrases: ['read aloud', 'reader', 'text to speech', 'पढ़कर सुनाओ', 'रीड अलाउड'], path: '/read-aloud', label: 'Read Aloud' },
+  { phrases: ['image explainer', 'explain image', 'image description', 'चित्र समझाओ', 'तस्वीर समझाओ'], path: '/image-explainer', label: 'Image Explainer' },
+  { phrases: ['settings', 'accessibility settings', 'सेटिंग्स', 'अभिगम्यता सेटिंग्स'], path: '/settings', label: 'Settings' },
 ];
 
 function normalizeCommand(value) {
@@ -18,7 +18,7 @@ function normalizeCommand(value) {
 
 export function VoiceNavigation() {
   const navigate = useNavigate();
-  const { updatePreference } = useAccessibility();
+  const { preferences, updatePreference } = useAccessibility();
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState('Voice navigation is off. Activate it to issue a command.');
   const [showHelp, setShowHelp] = useState(false);
@@ -85,7 +85,7 @@ export function VoiceNavigation() {
     if (!supported || listening) return;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
+    recognition.lang = preferences.speechLanguage || 'en-IN';
     recognition.continuous = true;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
@@ -146,8 +146,9 @@ export function VoiceNavigation() {
             <li>“Enable high contrast”, “dark mode”, “light mode”</li>
             <li>“Increase text”, “normal text”, “reduce motion”</li>
             <li>“Stop listening” or “help”</li>
+            <li>Hindi commands: “डैशबोर्ड”, “लाइव कैप्शन”, “पढ़कर सुनाओ”, “चित्र समझाओ”, “सेटिंग्स”</li>
           </ul>
-          <p className="mt-3 text-xs text-[var(--text-secondary)]">Microphone access is requested only after you activate voice navigation. Speech recognition availability and processing are controlled by your browser.</p>
+          <p className="mt-3 text-xs text-[var(--text-secondary)]">Microphone access is requested only after you activate voice navigation. Recognition uses your selected speech language; Hindi navigation phrases are also supported. Speech recognition availability and processing are controlled by your browser.</p>
         </div>
       )}
     </div>
