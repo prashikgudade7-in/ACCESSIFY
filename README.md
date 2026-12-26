@@ -57,3 +57,32 @@ This repository includes `vercel.json` for React Router SPA rewrites. Connect th
 - **Live Captions** requires a browser supporting the Web Speech API (such as Google Chrome or Microsoft Edge) and microphone permission.
 - **Read Aloud** requires browser `SpeechSynthesis` support.
 - **PDF Extraction** runs locally in modern browsers via `pdfjs-dist`.
+
+
+## Accessibility and Privacy Enhancements
+
+- Workspace-wide, opt-in voice navigation supports page navigation and display commands. Microphone access begins only after the user activates it.
+- Read Aloud includes speech-to-text dictation, with an explicit stop control. Text-to-speech remains local to the browser.
+- The dashboard includes an optional visual alert and device vibration when the browser/device supports it.
+- Mobile navigation supports Escape-to-close, keyboard focus cycling, and focus restoration to the menu button.
+- PDF extraction validates the PDF signature, enforces a 20 MB file limit and a 200-page limit, and processes documents in the browser.
+- Local image analysis reports image metadata. Browser OCR is used only where the experimental `TextDetector` API exists; it is not assumed to be available in every browser.
+
+## Optional Cloudflare Pages Vision AI
+
+The repository includes a Pages Function at `functions/api/explain-image.js`. It validates image signatures and payload sizes, restricts allowed browser origins, applies a per-isolate best-effort request limit, and returns structured accessible descriptions.
+
+To activate semantic image/diagram understanding:
+
+1. In Cloudflare Pages project settings, add a Workers AI binding named `AI` to both Preview and Production environments.
+2. Review and accept the model provider's licence and acceptable-use terms in Cloudflare before enabling inference.
+3. Review Workers AI usage pricing and configure suitable account-level limits/monitoring before exposing the endpoint publicly.
+4. Keep the endpoint's allowed-origin list synchronized with the actual production Vercel and Pages domains.
+
+The endpoint uses `@cf/meta/llama-3.2-11b-vision-instruct`. Until the `AI` binding is configured, the endpoint returns a clear disabled status and the frontend falls back to local image metadata analysis. No Cloudflare API token or model secret is placed in browser code.
+
+The in-memory rate limit is best-effort per Worker isolate, not a globally coordinated quota. Add an account-level Cloudflare rate-limiting rule before broad public launch.
+
+## Build and Deployment Validation
+
+GitHub Actions runs `npm ci` and `npm run build` on pushes and pull requests. Cloudflare Pages preview deployments are used to validate the branch before production. Production deployment should only follow a successful preview build and manual feature checks in current Chrome and Edge browsers.
