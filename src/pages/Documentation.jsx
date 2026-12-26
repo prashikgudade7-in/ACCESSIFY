@@ -47,9 +47,11 @@ export function Documentation() {
             <span>2. Read Aloud &amp; PDF Reader</span>
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Type or paste any text, or click <strong>Upload PDF</strong> to extract text locally in
-            your browser using PDF.js. Adjust the voice, speech speed (0.5x–2.0x), reader font size,
-            and narrow reading column for comfortable listening and reading.
+            Type or paste text, or upload a PDF. Selectable PDF text is extracted locally using PDF.js.
+            Scanned pages can use browser OCR where supported; if that cannot read a page, you may
+            explicitly approve sending only the rendered scanned-page images to the configured Vision
+            AI service. The original PDF is not uploaded, and OCR is limited to 20 scanned pages.
+            Adjust voice, speed, reader font size, and reading width.
           </p>
         </section>
 
@@ -60,17 +62,28 @@ export function Documentation() {
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Drag and drop or select a JPG, JPEG, PNG, or WEBP image (up to 10 MB) and click{' '}
-            <strong>Explain Image</strong>. By default, images are analyzed locally in your browser
-            with no API key required; if a custom <code>VITE_VISION_API_URL</code> backend is
-            configured, images are sent there instead. You can copy the generated description or
-            have it read aloud.
+            <strong>Explain Image</strong>. When a Vision AI endpoint is configured, the selected image is sent to that server-side service
+            for richer descriptions, OCR-style text extraction, and diagram explanations. If the
+            service is disabled or unavailable, the app falls back to local image metadata and browser
+            OCR where supported. Avoid uploading confidential images. You can copy descriptions or
+            have them read aloud.
+          </p>
+        </section>
+
+        <section className="surface-card rounded-2xl p-6 space-y-3">
+          <h2 className="text-lg font-semibold">4. Voice Navigation &amp; Quick Communication</h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Activate Voice Navigation from the workspace toolbar to use spoken route and display
+            commands. Microphone access starts only after you turn it on. The Quick Communication
+            board offers English and Hindi phrases, custom text, copy, and optional browser speech
+            output for text-based communication.
           </p>
         </section>
 
         <section className="surface-card rounded-2xl p-6 space-y-3">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <Settings className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
-            <span>4. Accessibility Settings</span>
+            <span>5. Accessibility Settings</span>
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Customize Light/Dark theme, High-Contrast mode, interface font size (Small to Extra
