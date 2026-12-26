@@ -32,6 +32,14 @@ const TOOL_MAP = {
   'read-aloud': { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
   'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
   simplifier: { label: 'Learning Simplifier', to: '/simplifier', icon: BookOpenText },
+  'visual-talk': { label: 'Visual Talk', to: '/visual-talk', icon: MessageSquareText },
+  'sign-language': { label: 'Sign Language Studio', to: '/sign-language', icon: Hand },
+  'study-companion': { label: 'Study Companion', to: '/study-companion', icon: BookOpen },
+  'smart-reader': { label: 'Smart Document Reader', to: '/smart-reader', icon: FileText },
+  'emergency-card': { label: 'Emergency Identity Card', to: '/emergency-card', icon: ShieldCheck },
+  'help-alarm': { label: 'Emergency Help Alarm', to: '/help-alarm', icon: Siren },
+  connect: { label: 'ACCESSIFY CONNECT', to: '/connect', icon: Radio },
+  'accessibility-audit': { label: 'Accessibility Audit Centre', to: '/accessibility-audit', icon: ClipboardCheck },
 };
 
 export function Dashboard() {
