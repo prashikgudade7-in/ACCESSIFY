@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Accessibility,
@@ -25,6 +25,18 @@ const NAV_ITEMS = [
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const location = useLocation();
   const sidebarRef = useRef(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+  );
+  const sidebarInactive = isMobile && !mobileOpen;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const handleViewportChange = (event) => setIsMobile(event.matches);
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener?.('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener?.('change', handleViewportChange);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -62,6 +74,8 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
         role={mobileOpen ? "dialog" : undefined}
         aria-modal={mobileOpen ? "true" : undefined}
         aria-label="Workspace navigation"
+        aria-hidden={sidebarInactive}
+        inert={sidebarInactive}
         className={`fixed lg:sticky top-0 left-0 z-50 h-screen flex flex-col border-r border-[var(--border-color)] bg-[var(--bg-surface)] transition-all duration-200 ${
           collapsed ? 'lg:w-20' : 'lg:w-64'
         } ${mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'}`}
