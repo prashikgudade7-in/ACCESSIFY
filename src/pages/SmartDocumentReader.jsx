@@ -5,7 +5,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { extractPagesFromPdf } from '../services/documentParser';
+import { extractTextFromPdf } from '../services/documentParser';
 
 export function SmartDocumentReader() {
   useDocumentTitle('Smart Document Reader', 'Read, search and listen to PDF and TXT documents.');
@@ -28,7 +28,7 @@ export function SmartDocumentReader() {
     setLoading(true); setError(''); setStatus(''); window.speechSynthesis?.cancel();
     try {
       let next;
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) next = (await extractPagesFromPdf(file)).pages;
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) next = (await extractTextFromPdf(file)).pages;
       else if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) { const value = await file.text(); next = value.split(/\f/).length > 1 ? value.split(/\f/) : (value.match(/[\s\S]{1,5000}/g) || [value]); }
       else throw new Error('Please choose a PDF or plain-text TXT file.');
       if (!next.some((p) => p.trim())) throw new Error('No selectable text found. This may be a scanned PDF; OCR is not available in this version.');
