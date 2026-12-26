@@ -55,7 +55,8 @@ export function PrivacyPolicy() {
           <p>
             Live Captions uses your browser&apos;s built-in Web Speech API only when you click
             Start Listening and grant microphone permission. Audio is handled by your browser&apos;s
-            speech recognition provider.
+            speech recognition provider, which may process audio according to that provider&apos;s privacy
+            terms. ACCESSIFY does not record or store microphone audio.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
