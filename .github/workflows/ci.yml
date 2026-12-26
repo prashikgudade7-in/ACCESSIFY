@@ -33,3 +33,5 @@ jobs:
         run: npm run test:api
       - name: Build production bundle
         run: npm run build
+      - name: Smoke test production preview
+        run: npm run test:smoke
