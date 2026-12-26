@@ -4,6 +4,7 @@ import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { simplifyEducationalText } from '../services/textSimplifierService';
 import { isSpeechSynthesisSupported, speakText, stopSpeaking } from '../services/speechSynthesis';
 
@@ -14,6 +15,7 @@ const MODES = [
 ];
 
 export function LearningSimplifier() {
+  useDocumentTitle('Learning Simplifier', 'Turn dense study passages into plain-language explanations, notes, and key ideas.');
   const { preferences } = useAccessibility();
   const [sourceText, setSourceText] = useState('');
   const [mode, setMode] = useState('simple');
@@ -200,7 +202,7 @@ export function LearningSimplifier() {
 
             {result.keyPoints?.length > 0 && (
               <div className="space-y-2">
-                <h3 className="font-semibold text-sm">Main ideas</h3>
+                <h3 className="font-semibold text-sm">{result.source === "ai" ? "Main ideas" : "Selected sentences"}</h3>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--text-secondary)]">
                   {result.keyPoints.map((point, index) => <li key={index}>{point}</li>)}
                 </ul>
