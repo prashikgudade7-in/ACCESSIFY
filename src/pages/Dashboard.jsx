@@ -54,6 +54,8 @@ export function Dashboard() {
           }
         />
 
+        <OnboardingGuide />
+
         {/* Main Tool Cards */}
         <section aria-labelledby="tools-heading">
           <h2 id="tools-heading" className="sr-only">
@@ -189,8 +191,8 @@ export function Dashboard() {
             </div>
             <ul className="space-y-2.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
               <li>Use Tab and Shift+Tab to navigate all controls with your keyboard.</li>
-              <li>PDFs uploaded to Read Aloud are processed locally in your browser.</li>
-              <li>Live Captions works best in Chromium-based browsers with microphone access.</li>
+              <li>Selectable PDF text stays in your browser; scanned-page OCR is optional and requires approval.</li>
+              <li>Voice navigation and captions request microphone access only after you start them.</li>
             </ul>
           </section>
         </div>
