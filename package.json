@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:api": "node --test tests/explain-image.test.js",
-    "test:smoke": "node --test tests/smoke.test.js"
+    "test:smoke": "node --test tests/smoke.test.js",
+    "test:source": "node --test tests/source-integrity.test.js"
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4.34.0"
