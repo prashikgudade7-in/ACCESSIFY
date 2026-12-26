@@ -12,6 +12,7 @@ import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { FeatureCard } from '../components/FeatureCard';
 import { Button } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
+import { OnboardingGuide } from '../components/OnboardingGuide';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
