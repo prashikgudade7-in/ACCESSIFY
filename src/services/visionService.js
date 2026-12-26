@@ -71,7 +71,7 @@ async function detectTextLocally(image) {
     return blocks
       .map((block) => typeof block.rawValue === 'string' ? block.rawValue.trim() : '')
       .filter(Boolean)
-      .join('\\n')
+      .join('\n')
       .slice(0, 12000);
   } catch {
     return '';
@@ -130,6 +130,7 @@ function analyzeImageLocally(file) {
         else if (avgG > avgR + 20 && avgG > avgB + 20) dominantTone = 'green';
         else if (avgB > avgR + 20 && avgB > avgG + 20) dominantTone = 'cool blue';
 
+        const detectedText = await detectTextLocally(img);
         URL.revokeObjectURL(url);
 
         const formatLabel = file.type
@@ -140,9 +141,10 @@ function analyzeImageLocally(file) {
           description: `This is a ${orientation} image (${width} × ${height} pixels) with ${lighting} lighting and a ${dominantTone} color tone.`,
           mainObjects: [`${orientation} visual`, `${lighting} lighting`, `${dominantTone} tone`],
           visualDetails: `Resolution: ${width} × ${height} px. Average brightness: ${avgBrightness}/255. File format: ${formatLabel}.`,
-          detectedText: '',
-          simpleExplanation:
-            'Analyzed locally in your browser using free client-side image processing (no API key required).',
+          detectedText,
+          simpleExplanation: detectedText
+            ? 'Basic image metadata and text detection were processed locally. This is not full semantic image or diagram recognition.'
+            : 'Basic image metadata was processed locally. Text detection is unavailable in this browser; full semantic image and diagram recognition requires a configured Vision AI service.',
         });
       } catch (err) {
         URL.revokeObjectURL(url);
