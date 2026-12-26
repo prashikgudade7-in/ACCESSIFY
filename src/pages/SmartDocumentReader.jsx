@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Upload, Search, ChevronLeft, ChevronRight, Volume2, Square, AlertCircle, ShieldCheck, Download } from 'lucide-react';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
 import { PageHeader } from '../components/PageHeader';
@@ -21,7 +21,11 @@ export function SmartDocumentReader() {
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
-  const matches = useMemo(() => { const term = query.trim().toLowerCase(); return term ? pages.flatMap((p,i) => p.toLowerCase().includes(term) ? [i] : []) : []; }, [pages, query]);
+  const deferredQuery = useDeferredValue(query);
+  const matches = useMemo(() => {
+    const term = deferredQuery.trim().toLowerCase();
+    return term ? pages.flatMap((pageText, index) => pageText.toLowerCase().includes(term) ? [index] : []) : [];
+  }, [pages, deferredQuery]);
   const text = pages[page] || '';
   const loadFile = async (event) => {
     const file = event.target.files?.[0]; if (!file) return;

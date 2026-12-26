@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
-export function FeatureCard({
+function FeatureCardComponent({
   icon: Icon,
   title,
   description,
@@ -57,3 +58,5 @@ export function FeatureCard({
     </article>
   );
 }
+
+export const FeatureCard = memo(FeatureCardComponent);

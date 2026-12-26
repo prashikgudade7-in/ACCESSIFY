@@ -180,9 +180,8 @@ export async function extractTextFromPdf(file, options = {}) {
     throw new Error('The selected file does not contain a valid PDF signature.');
   }
 
-  const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(arrayBuffer),
+    data: new Uint8Array(await file.arrayBuffer()),
     isEvalSupported: false,
     stopAtErrors: true,
   });
@@ -197,17 +196,30 @@ export async function extractTextFromPdf(file, options = {}) {
 
     const pageTexts = [];
     const pagesNeedingOcr = [];
+    let extractedCharacters = 0;
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum += 1) {
       const page = await pdf.getPage(pageNum);
-      const content = await page.getTextContent();
-      const strings = content.items
-        .filter((item) => typeof item.str === 'string')
-        .map((item) => item.str)
-        .filter(Boolean);
-      const pageText = strings.join(' ').trim();
-      pageTexts.push(pageText);
-      if (!pageText) pagesNeedingOcr.push(pageNum);
-      page.cleanup();
+      try {
+        const content = await page.getTextContent();
+        const strings = content.items
+          .filter((item) => typeof item.str === 'string')
+          .map((item) => item.str)
+          .filter(Boolean);
+        const pageText = strings.join(' ').trim();
+        extractedCharacters += pageText.length;
+        if (extractedCharacters > 6_000_000) {
+          throw new Error('This document contains too much extracted text to safely process in one session (6 million characters maximum).');
+        }
+        pageTexts.push(pageText);
+        if (!pageText) pagesNeedingOcr.push(pageNum);
+        onProgress?.({ current: pageNum, total: pdf.numPages, phase: 'extract' });
+      } finally {
+        page.cleanup();
+      }
+      // Yield periodically so large PDFs do not monopolise the main thread.
+      if (pageNum % 8 === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
 
     if (pagesNeedingOcr.length > 0 && !allowRemoteOcr) {

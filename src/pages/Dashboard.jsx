@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mic,
@@ -42,7 +43,7 @@ const TOOL_MAP = {
   'accessibility-audit': { label: 'Accessibility Audit Centre', to: '/accessibility-audit', icon: ClipboardCheck },
 };
 
-export function Dashboard() {
+function DashboardContent() {
   useDocumentTitle(
     'Workspace Dashboard',
     'Choose captions, reading assistance, image understanding, or educational text simplification in ACCESSIFY.'
@@ -79,7 +80,7 @@ export function Dashboard() {
           <h2 id="tools-heading" className="sr-only">
             Accessibility Tools
           </h2>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div className="dashboard-tool-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 xl:gap-6">
             <FeatureCard
               icon={Mic}
               title="Live Captions"
@@ -133,13 +134,13 @@ export function Dashboard() {
           </div>
         </section>
 
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <QuickCommunication />
           <VisualAlert />
         </div>
 
         {/* Secondary Workspace Sections */}
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {/* Recently Used Tools */}
           <section className="surface-card rounded-2xl p-6" aria-labelledby="recent-heading">
             <div className="flex items-center gap-2 mb-4">
@@ -234,3 +235,5 @@ export function Dashboard() {
     </WorkspaceLayout>
   );
 }
+
+export const Dashboard = memo(DashboardContent);
