@@ -28,20 +28,25 @@ export function PrivacyPolicy() {
 
         <section className="surface-card rounded-2xl p-6 space-y-4 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            1. No Account or Personal Data Collection
+            1. Accounts and Personal Information
           </h2>
           <p>
-            ACCESSIFY does not require registration, login, or personal information. We do not
-            collect, sell, or share your personal data.
+            ACCESSIFY does not require registration or login. Avoid entering personal or confidential
+            information into content you submit for analysis. Hosting providers may process standard
+            request and security metadata when delivering the application.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            2. Local Document &amp; Image Processing
+            2. Documents and Image Processing
           </h2>
           <p>
-            PDF documents uploaded to Read Aloud are processed locally in your browser using PDF.js
-            and are never uploaded to external servers. Image analysis in AI Image Explainer runs
-            locally in your browser unless you explicitly configure a custom Vision AI endpoint.
+            PDF text extraction in Read Aloud runs locally in your browser using PDF.js. The PDF file
+            is not uploaded by this feature. When you select Explain Image, the image is sent to the
+            Vision AI endpoint configured for the deployment (the ACCESSIFY Cloudflare Pages endpoint
+            on Pages deployments) if that service is enabled. The service may process the image using
+            Cloudflare Workers AI. If Vision AI is unavailable, the app falls back to basic local image
+            metadata analysis and browser OCR only where supported. Do not submit sensitive or
+            confidential images unless you are comfortable with the configured service processing them.
           </p>
 
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
@@ -58,7 +63,8 @@ export function PrivacyPolicy() {
           </h2>
           <p>
             Your display and speech preferences are stored locally in your browser&apos;s{' '}
-            <code>localStorage</code> so they persist across visits.
+            <code>localStorage</code> so they persist across visits. Recent-tool history uses
+            <code>sessionStorage</code> and is limited to the current browser session.
           </p>
         </section>
       </main>
