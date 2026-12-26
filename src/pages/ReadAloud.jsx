@@ -213,7 +213,7 @@ export function ReadAloud() {
     } catch (err) {
       if (err.code === 'SCANNED_PDF_NEEDS_OCR') {
         setPendingOcrFile(file);
-        setText(err.selectableText || '');
+        setText(err.selectableText || '[No selectable text was found. Scanned-page OCR has not been run.]');
       }
       setError(err.message || 'Failed to extract text from PDF.');
     } finally {
