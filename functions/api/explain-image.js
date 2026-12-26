@@ -6,6 +6,7 @@ const requestWindows = new Map();
 const ALLOWED_ORIGINS = new Set([
   'https://accessify.pages.dev',
   'https://accessify-nine.vercel.app',
+  'https://accessify-9rno.vercel.app',
   'https://accessify-mindverse2.vercel.app',
   'https://accessify-git-main-mindverse2.vercel.app',
 ]);
