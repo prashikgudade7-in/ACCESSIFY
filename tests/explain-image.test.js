@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { onRequestOptions, onRequestPost } from '../functions/api/explain-image.js';
 
 const pngSignatureBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=';
+const oversizedPngBase64 = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+  0x00, 0x01, 0x86, 0xa0, 0x00, 0x01, 0x86, 0xa0,
+]).toString('base64');
 
 function makeRequest({ origin = 'https://preview-123.accessify.pages.dev', body, contentType = 'application/json', ip = '198.51.100.10' } = {}) {
   return new Request('https://accessify.pages.dev/api/explain-image', {
@@ -110,7 +115,7 @@ test('rejects unsupported image MIME types, mismatched signatures, and unsafe di
   const oversizedDimensions = await onRequestPost({
     request: makeRequest({
       body: {
-        imageBase64: 'iVBORw0KGgoAAAANSUhEUgAABAAAAAQAAAACAYAAABccqhm',
+        imageBase64: oversizedPngBase64,
         mimeType: 'image/png',
       },
       ip: '198.51.100.19',
