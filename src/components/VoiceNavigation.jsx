@@ -52,28 +52,28 @@ export function VoiceNavigation() {
       setMessage(`Opening ${route.label}.`);
       return;
     }
-    if (command.includes('high contrast')) {
+    if (command.includes('high contrast') || command.includes('हाई कॉन्ट्रास्ट')) {
       updatePreference('highContrast', true);
       setMessage('High contrast enabled.');
-    } else if (command.includes('dark mode') || command.includes('dark theme')) {
+    } else if (command.includes('dark mode') || command.includes('dark theme') || command.includes('डार्क मोड')) {
       updatePreference('theme', 'dark');
       setMessage('Dark theme enabled.');
-    } else if (command.includes('light mode') || command.includes('light theme')) {
+    } else if (command.includes('light mode') || command.includes('light theme') || command.includes('लाइट मोड')) {
       updatePreference('theme', 'light');
       setMessage('Light theme enabled.');
-    } else if (command.includes('increase text') || command.includes('larger text')) {
+    } else if (command.includes('increase text') || command.includes('larger text') || command.includes('बड़ा टेक्स्ट') || command.includes('अक्षर बड़े')) {
       updatePreference('fontSize', 'xl');
       setMessage('Larger text enabled.');
-    } else if (command.includes('normal text')) {
+    } else if (command.includes('normal text') || command.includes('सामान्य टेक्स्ट')) {
       updatePreference('fontSize', 'md');
       setMessage('Default text size restored.');
-    } else if (command.includes('reduce motion')) {
+    } else if (command.includes('reduce motion') || command.includes('मोशन कम')) {
       updatePreference('reducedMotion', true);
       setMessage('Reduced motion enabled.');
-    } else if (command.includes('help') || command.includes('commands')) {
+    } else if (command.includes('help') || command.includes('commands') || command.includes('मदद')) {
       setShowHelp(true);
       setMessage('Voice command help opened.');
-    } else if (command.includes('stop listening') || command.includes('stop voice')) {
+    } else if (command.includes('stop listening') || command.includes('stop voice') || command.includes('सुनना बंद') || command.includes('वॉइस बंद')) {
       stop();
       setMessage('Voice navigation stopped.');
     } else {
@@ -146,7 +146,7 @@ export function VoiceNavigation() {
             <li>“Enable high contrast”, “dark mode”, “light mode”</li>
             <li>“Increase text”, “normal text”, “reduce motion”</li>
             <li>“Stop listening” or “help”</li>
-            <li>Hindi commands (set Speech Language to Hindi): “डैशबोर्ड”, “लाइव कैप्शन”, “पढ़कर सुनाओ”, “चित्र समझाओ”, “सेटिंग्स”</li>
+            <li>Hindi commands (set Speech Language to Hindi): “डैशबोर्ड”, “लाइव कैप्शन”, “पढ़कर सुनाओ”, “चित्र समझाओ”, “सेटिंग्स”, “डार्क मोड”, “हाई कॉन्ट्रास्ट”, “मदद”, “सुनना बंद”</li>
           </ul>
           <p className="mt-3 text-xs text-[var(--text-secondary)]">Microphone access is requested only after you activate voice navigation. Recognition uses your selected speech language; Hindi navigation phrases are also supported. Speech recognition availability and processing are controlled by your browser.</p>
         </div>
