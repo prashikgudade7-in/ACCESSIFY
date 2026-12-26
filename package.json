@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:api": "node --test tests/explain-image.test.js tests/simplify-text.test.js tests/text-simplifier-local.test.js",
     "test:smoke": "node --test tests/smoke.test.js",
-    "test:source": "node --test tests/jsx-import-integrity.test.js"
+    "test:source": "node --test tests/jsx-import-integrity.test.js",
+    "perf:bundle": "node scripts/report-bundle-size.mjs"
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4.34.0"
