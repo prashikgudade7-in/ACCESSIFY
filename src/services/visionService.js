@@ -18,6 +18,36 @@ export function validateImageFile(file) {
   return null;
 }
 
+async function hasValidImageSignature(file) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng =
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e &&
+    bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a &&
+    bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const isWebp =
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 &&
+    bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 &&
+    bytes[10] === 0x42 && bytes[11] === 0x50;
+  return isJpeg || isPng || isWebp;
+}
+
+function normalizeVisionResult(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Vision AI returned an invalid response.');
+  }
+  const textField = (value) => (typeof value === 'string' ? value.slice(0, 12000) : '');
+  return {
+    description: textField(data.description),
+    mainObjects: Array.isArray(data.mainObjects)
+      ? data.mainObjects.filter((item) => typeof item === 'string').slice(0, 30).map((item) => item.slice(0, 200))
+      : [],
+    visualDetails: textField(data.visualDetails),
+    detectedText: textField(data.detectedText),
+    simpleExplanation: textField(data.simpleExplanation),
+  };
+}
+
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -122,32 +152,61 @@ export async function explainImage(file) {
     throw new Error(validationError);
   }
 
+  if (!(await hasValidImageSignature(file))) {
+    throw new Error('The selected file is not a valid JPG, PNG, or WEBP image.');
+  }
+
   const endpoint = import.meta.env.VITE_VISION_API_URL?.trim();
 
   if (endpoint) {
-    const imageBase64 = await fileToBase64(file);
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        imageBase64,
-        mimeType: file.type,
-      }),
-    });
-
-    const contentType = response.headers.get('content-type') || '';
-    if (response.ok && contentType.includes('application/json')) {
-      const data = await response.json();
-      return {
-        description: data.description || '',
-        mainObjects: Array.isArray(data.mainObjects) ? data.mainObjects : [],
-        visualDetails: data.visualDetails || '',
-        detectedText: data.detectedText || '',
-        simpleExplanation: data.simpleExplanation || '',
-      };
+    let parsedEndpoint;
+    try {
+      parsedEndpoint = new URL(endpoint);
+    } catch {
+      throw new Error('The configured Vision AI endpoint is not a valid URL.');
+    }
+    if (!['https:', 'http:'].includes(parsedEndpoint.protocol)) {
+      throw new Error('The Vision AI endpoint must use HTTP or HTTPS.');
     }
 
-    throw new Error(`Vision AI request failed with status ${response.status}.`);
+    const imageBase64 = await fileToBase64(file);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    let response;
+    try {
+      response = await fetch(parsedEndpoint.href, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          imageBase64,
+          mimeType: file.type || (file.name.toLowerCase().endsWith('.png') ? 'image/png' :
+            file.name.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'),
+        }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('Vision AI request timed out after 30 seconds.');
+      }
+      throw new Error('Could not connect to the Vision AI service.');
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!response.ok) {
+      throw new Error(`Vision AI request failed with status ${response.status}.`);
+    }
+    if (!contentType.toLowerCase().includes('application/json')) {
+      throw new Error('Vision AI returned an unexpected response format.');
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error('Vision AI returned malformed JSON.');
+    }
+    return normalizeVisionResult(data);
   }
 
   return analyzeImageLocally(file);
