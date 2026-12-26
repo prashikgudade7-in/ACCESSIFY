@@ -221,6 +221,7 @@ export async function extractTextFromPdf(file, options = {}) {
     }
 
     let usedRemoteOcr = false;
+    let remoteOcrPageCount = 0;
     if (pagesNeedingOcr.length > 0 && allowRemoteOcr) {
       const ocrResult = await runScannedPdfOcr(pdf, pagesNeedingOcr, onProgress);
       for (const result of ocrResult.pages) {
@@ -229,6 +230,7 @@ export async function extractTextFromPdf(file, options = {}) {
           : `[No readable text detected on page ${result.pageNumber}]`;
       }
       usedRemoteOcr = ocrResult.usedRemoteOcr;
+      remoteOcrPageCount = ocrResult.pages.filter((page) => page.method === 'vision-ai').length;
     }
 
     const fullText = pageTexts
@@ -243,7 +245,7 @@ export async function extractTextFromPdf(file, options = {}) {
       usedRemoteOcr,
       ocrPageCount: pagesNeedingOcr.length,
       usedRemoteOcr,
-      remoteOcrPageCount: pagesNeedingOcr.length ? (usedRemoteOcr ? 1 : 0) : 0,
+      remoteOcrPageCount,
     };
   } catch (error) {
     if (error?.name === 'PasswordException') {
