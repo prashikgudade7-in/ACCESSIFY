@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Accessibility,
@@ -40,7 +40,7 @@ const NAV_ITEMS = [
   { label: 'About ACCESSIFY', to: '/about', icon: Info },
 ];
 
-export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
+function SidebarComponent({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const location = useLocation();
   const sidebarRef = useRef(null);
   const [isMobile, setIsMobile] = useState(() =>
@@ -180,3 +180,5 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     </>
   );
 }
+
+export const Sidebar = memo(SidebarComponent);
