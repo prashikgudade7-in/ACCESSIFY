@@ -3,6 +3,7 @@ import {
   Mic,
   Volume2,
   Image as ImageIcon,
+  BookOpenText,
   Settings,
   Keyboard,
   Clock,
@@ -22,12 +23,13 @@ const TOOL_MAP = {
   captions: { label: 'Live Captions', to: '/captions', icon: Mic },
   'read-aloud': { label: 'Read Aloud', to: '/read-aloud', icon: Volume2 },
   'image-explainer': { label: 'AI Image Explainer', to: '/image-explainer', icon: ImageIcon },
+  simplifier: { label: 'Learning Simplifier', to: '/simplifier', icon: BookOpenText },
 };
 
 export function Dashboard() {
   useDocumentTitle(
     'Workspace Dashboard',
-    'Choose Live Captions, Read Aloud, or AI Image Explainer from your ACCESSIFY accessibility workspace.'
+    'Choose captions, reading assistance, image understanding, or educational text simplification in ACCESSIFY.'
   );
   const { recentTools, preferences, updatePreference } = useAccessibility();
 
@@ -61,7 +63,7 @@ export function Dashboard() {
           <h2 id="tools-heading" className="sr-only">
             Accessibility Tools
           </h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
             <FeatureCard
               icon={Mic}
               title="Live Captions"
@@ -95,6 +97,14 @@ export function Dashboard() {
               to="/image-explainer"
               actionLabel="Explain Image"
               status="Supports JPG, PNG, WEBP"
+            />
+            <FeatureCard
+              icon={BookOpenText}
+              title="Learning Simplifier"
+              description="Turn dense educational passages into plain-language explanations, study notes, or key ideas."
+              to="/simplifier"
+              actionLabel="Simplify Text"
+              status="AI or local quick format"
             />
           </div>
         </section>
