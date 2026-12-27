@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "product": "ACCESSIFY",
+  "features": [
+    {
+      "id": "live-captions",
+      "name": "Live Captions",
+      "status": "implemented-browser-dependent"
+    },
+    {
+      "id": "read-aloud",
+      "name": "Read Aloud",
+      "status": "implemented-browser-dependent"
+    },
+    {
+      "id": "pdf-extraction",
+      "name": "Local PDF text extraction",
+      "status": "implemented"
+    },
+    {
+      "id": "image-explainer",
+      "name": "AI Image Explainer",
+      "status": "implemented-configuration-dependent"
+    },
+    {
+      "id": "learning-simplifier",
+      "name": "Learning Simplifier",
+      "status": "implemented-configuration-dependent"
+    },
+    {
+      "id": "voice-navigation",
+      "name": "English and Hindi Voice Navigation",
+      "status": "implemented-browser-dependent"
+    },
+    {
+      "id": "quick-communication",
+      "name": "Quick Communication",
+      "status": "implemented"
+    },
+    {
+      "id": "accessibility-settings",
+      "name": "Accessibility settings",
+      "status": "implemented"
+    },
+    {
+      "id": "visual-alert",
+      "name": "Manual visual alert preview",
+      "status": "implemented",
+      "limitations": "Not an automatic sound detector."
+    },
+    {
+      "id": "browser-ocr",
+      "name": "Experimental browser OCR",
+      "status": "experimental"
+    }
+  ],
+  "privacy": {
+    "microphone_requires_user_opt_in": true,
+    "text_to_speech_local": true,
+    "pdf_text_extraction_local": true,
+    "secrets_public": false
+  }
+}

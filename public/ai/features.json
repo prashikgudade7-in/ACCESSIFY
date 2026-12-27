@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "product": "ACCESSIFY",
+  "features": [
+    {
+      "id": "live-captions",
+      "name": "Live Captions",
+      "status": "implemented-browser-dependent",
+      "requirements": "Web Speech API and microphone permission."
+    },
+    {
+      "id": "read-aloud",
+      "name": "Read Aloud",
+      "status": "implemented-browser-dependent",
+      "requirements": "Browser SpeechSynthesis support."
+    },
+    {
+      "id": "pdf-extraction",
+      "name": "Local PDF text extraction",
+      "status": "implemented",
+      "privacy": "PDF.js runs in the browser."
+    },
+    {
+      "id": "image-explainer",
+      "name": "AI Image Explainer",
+      "status": "implemented-configuration-dependent",
+      "privacy": "Optional server-side Vision AI endpoint; deployment binding required."
+    },
+    {
+      "id": "learning-simplifier",
+      "name": "Learning Simplifier",
+      "status": "implemented-configuration-dependent",
+      "privacy": "Optional server-side AI; local formatting fallback."
+    },
+    {
+      "id": "voice-navigation",
+      "name": "English and Hindi Voice Navigation",
+      "status": "implemented-browser-dependent",
+      "requirements": "Opt-in microphone permission and supported speech API."
+    },
+    {
+      "id": "quick-communication",
+      "name": "Quick Communication",
+      "status": "implemented"
+    },
+    {
+      "id": "accessibility-settings",
+      "name": "Accessibility settings",
+      "status": "implemented"
+    },
+    {
+      "id": "visual-alert",
+      "name": "Manual visual alert preview",
+      "status": "implemented",
+      "limitations": "Not an automatic sound detector."
+    },
+    {
+      "id": "browser-ocr",
+      "name": "Experimental browser OCR",
+      "status": "experimental"
+    }
+  ],
+  "privacy": {
+    "microphone_requires_user_opt_in": true,
+    "text_to_speech_local": true,
+    "pdf_text_extraction_local": true,
+    "provider_secrets_public": false
+  },
+  "limitations": [
+    "Speech APIs vary by browser/device.",
+    "Optional AI endpoints require deployment configuration.",
+    "Experimental OCR is not universally available."
+  ]
+}

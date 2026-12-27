@@ -1,10 +1,13 @@
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /ai/
 Disallow: /dashboard
 Disallow: /captions
 Disallow: /read-aloud
 Disallow: /image-explainer
 Disallow: /simplifier
 Disallow: /settings
+Disallow: /api/
 
 Sitemap: https://accessify.pages.dev/sitemap.xml
