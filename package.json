@@ -12,7 +12,7 @@
     "test:source": "node --test tests/jsx-import-integrity.test.js",
     "perf:bundle": "node scripts/report-bundle-size.mjs",
     "test:ai-discovery": "node --test tests/ai-discovery.test.js",
-    "test:ai-discovery:dist": "node --test ai-discovery-dist.test.js"
+    "test:ai-discovery:dist": "node --test tests/ai-discovery-dist.test.js"
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@^4.34.0"
