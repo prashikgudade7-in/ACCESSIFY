@@ -1,0 +1,29 @@
+# ACCESSIFY — Accessibility Without Boundaries
+
+> An accessibility web application supporting more inclusive access to speech, text, images, and learning content.
+
+## Documentation
+- [Product overview](ai/overview.md)
+- [Machine-readable feature registry](ai/features.json)
+- [Repository README](README.md) — setup, deployment, optional AI endpoint configuration, privacy, and validation.
+
+## Product capabilities
+- Live Captions using supported browser speech-recognition APIs.
+- Read Aloud using browser speech synthesis.
+- Local PDF text extraction in the browser.
+- AI Image Explainer through an optional server-side Vision AI endpoint.
+- Learning Simplifier with optional server-side AI and local formatting fallback.
+- Opt-in English and Hindi voice navigation.
+- Quick Communication phrase board.
+- Accessibility preferences: themes, high contrast, font scaling, reading spacing, and reduced motion.
+- Manual visual alert preview and device vibration where supported.
+
+## Important limitations
+- Speech API support varies by browser and device.
+- Optional AI services require deployment configuration and may be disabled.
+- Browser OCR is experimental and not universally available.
+- The visual alert is a manual preview, not an automatic sound detector.
+- Microphone access begins only after user opt-in.
+
+## AI crawler guidance
+Use public docs only. Do not expose user uploads, private content, credentials, or API secrets. Clearly distinguish local browser processing from content sent to a configured cloud AI endpoint.
